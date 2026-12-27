@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3caf5d9863c7c5241b645f6e341df40d, type: 3}
+  m_Name: Phase0Config
+  m_EditorClassIdentifier: UnwillingFront.Prototype.Phase0::UnwillingFront.Prototype.Phase0.Phase0Config
+  roundBots: 240000006c000000c8000000d8000000i
+  startRound: 1
+  timeLimit: 180
+  skipFrames: 60
+  teamDistance: 160
+  botsPerRow: 27
+  botSpacing: 3
+  seed: 2026
+  bullet: {fileID: 11400000, guid: 97a0e5af7a4080d489a7c65a06c5f642, type: 2}
+  health: 100
+  moveSpeed: 4.5
+  avoidance: 4
+  thinksPerSecond: 7
+  retargetEvery: 4
+  fireRange: 80
+  repathDistance: 4
+  eyeHeight: 1.55
+  aimHeight: 1.2
+  muzzleOffset: {x: 0.1, y: 1.4, z: 0.6}
+  roundsPerMinute: 700
+  burstRounds: 5
+  burstPause: 0.5
+  aimError: 1.2
+  hudInterval: 0.5

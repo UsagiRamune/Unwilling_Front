@@ -1,0 +1,11 @@
+{
+    "name": "UnwillingFront.Prototype.Phase0",
+    "rootNamespace": "UnwillingFront.Prototype.Phase0",
+    "references": [
+        "UnwillingFront.Projectile",
+        "UnwillingFront.Projectile.Sandbox",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "autoReferenced": true
+}

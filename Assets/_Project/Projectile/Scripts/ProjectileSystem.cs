@@ -56,6 +56,8 @@ namespace UnwillingFront.Projectiles
         readonly NearMissGrid _nearMissGrid = new NearMissGrid();
 
         public ProjectileConfig Config => config;
+        /// <summary>เปิด/ปิดกำแพงสึกเฉพาะรอบเล่นนี้ ไม่เขียนกลับลง asset</summary>
+        public bool ErosionEnabled { get; set; }
         public int ActiveCount => _count;
         public int Capacity => _bullets.Length;
         public ReadOnlySpan<Bullet> ActiveBullets => new ReadOnlySpan<Bullet>(_bullets, 0, _count);
@@ -85,6 +87,7 @@ namespace UnwillingFront.Projectiles
             _bodyHits = new BodyHitbox[config.maxActiveBullets * MaxBodyHits];
             _count = 0;
             DroppedCount = 0;
+            ErosionEnabled = config.erosionEnabled;
         }
 
         void OnDisable()
@@ -267,7 +270,7 @@ namespace UnwillingFront.Projectiles
 
             hit.collider.TryGetComponent(out CoverMaterial material);
             CoverRule rule = config.GetRule(material != null ? material.type : config.defaultCover);
-            bool erodes = config.erosionEnabled && material != null && material.erodible;
+            bool erodes = ErosionEnabled && material != null && material.erodible;
             float strength = erodes ? material.GetStrength(hit.point) : 1f;
             if (strength <= 0f) return HitOutcome.Penetrated; // ลอดรู ไม่โดนอะไร
 

@@ -34,17 +34,17 @@ namespace UnwillingFront.Projectiles.EditorTools
             var system = Object.FindAnyObjectByType<ProjectileSystem>();
             if (!Application.isPlaying || system == null) return "ต้องเปิดฉาก ProjectileSandbox แล้วกด Play ก่อน";
             var checks = new ProjectileChecks(system);
-            bool erosion = system.Config.erosionEnabled;
+            bool erosion = system.ErosionEnabled;
             system.enabled = false; // หยุดลูปปกติ แล้วเดินเวลาเอง
             system.BulletHit += checks.OnHit;
             system.CoverBreached += checks.OnBreach;
             try
             {
-                system.Config.erosionEnabled = false;
+                system.ErosionEnabled = false;
                 checks.Materials();
-                system.Config.erosionEnabled = true;
+                system.ErosionEnabled = true;
                 checks.Wear();
-                system.Config.erosionEnabled = false;
+                system.ErosionEnabled = false;
                 checks.Bodies();
             }
             catch (Exception e)
@@ -54,12 +54,12 @@ namespace UnwillingFront.Projectiles.EditorTools
             }
             finally
             {
-                system.Config.erosionEnabled = erosion;
                 system.BulletHit -= checks.OnHit;
                 system.CoverBreached -= checks.OnBreach;
                 foreach (ErodedWallView wall in Object.FindObjectsByType<ErodedWallView>()) wall.ResetWall();
                 system.Clear();
                 system.enabled = true;
+                system.ErosionEnabled = erosion;
             }
             return (checks._failed == 0 ? "[ProjectileChecks] ผ่านทั้งหมด\n" : $"[ProjectileChecks] ไม่ผ่าน {checks._failed} ข้อ\n") + checks._report;
         }
