@@ -1,0 +1,37 @@
+using UnityEngine;
+
+namespace UnwillingFront.Projectiles
+{
+    public enum WoundSize { Small, Medium, Large }
+
+    /// <summary>ข้อมูลกระสุนหนึ่งชนิด ค่าทุกตัวเป็น [CONFIG] ปรับใน Inspector</summary>
+    [CreateAssetMenu(menuName = "Unwilling Front/Projectile/Bullet Data", fileName = "Bullet_")]
+    public sealed class BulletData : ScriptableObject
+    {
+        [Tooltip("ความเร็วหัวกระบอก (m/s)")]
+        [Min(1f)] public float muzzleVelocity = 900f;
+
+        [Tooltip("ดาเมจฐานต่อโดน")]
+        [Min(0f)] public float damage = 30f;
+
+        [Tooltip("ขนาดแผลที่ส่งให้ระบบบาดเจ็บ")]
+        public WoundSize woundSize = WoundSize.Small;
+
+        [Tooltip("พลังทะลุ เทียบกับ penetrationCost ของที่กำบังใน ProjectileConfig")]
+        [Min(0.01f)] public float penetration = 40f;
+
+        [Tooltip("ตัดกระสุนทิ้งเมื่อเดินทางเกินระยะนี้ (ม.)")]
+        [Min(1f)] public float maxRange = 1000f;
+
+        [Tooltip("ตัดกระสุนทิ้งเมื่ออายุเกินนี้ (วินาที)")]
+        [Min(0.01f)] public float maxLifetime = 5f;
+
+        [Tooltip("ตัวคูณแรงโน้มถ่วง")]
+        public float gravityScale = 1f;
+
+        [Tooltip("ใส่ tracer ทุกกี่นัด (0 = ไม่มี)")]
+        [Min(0)] public int tracerEvery = 5;
+
+        public bool IsTracerShot(int shotIndex) => tracerEvery > 0 && shotIndex % tracerEvery == 0;
+    }
+}

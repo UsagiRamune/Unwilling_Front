@@ -1,0 +1,6 @@
+{
+    "name": "UnwillingFront.Projectile",
+    "rootNamespace": "UnwillingFront.Projectiles",
+    "references": [],
+    "autoReferenced": true
+}
