@@ -16,6 +16,9 @@ MonoBehaviour:
   damage: 45
   woundSize: 1
   penetration: 70
+  penetrationFullRange: 100
+  penetrationMinRange: 700
+  penetrationFarFactor: 0.4
   maxRange: 1000
   maxLifetime: 5
   gravityScale: 1

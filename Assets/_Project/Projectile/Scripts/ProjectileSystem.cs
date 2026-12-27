@@ -15,8 +15,10 @@ namespace UnwillingFront.Projectiles
         public Vector3 velocity;
         public BulletData data;
         public GameObject shooter;
-        public float power; // พลังทะลุที่เหลือ หน่วยเดียวกับ BulletData.penetration
+        public float power; // 0..1 พลังที่เหลือหลังหักที่เสียไปกับของที่โดนมา (ไม่รวมผลของระยะทาง)
         public float distance;
+        public float legDistance; // ระยะตั้งแต่ออกปืนหรือแฉลบครั้งล่าสุด ฝั่งแสดงผลใช้ไม่ให้หางทะลุผิว
+        public int ricochets;
         public float age;
         public bool isTracer;
         public bool hitBody;
@@ -39,11 +41,13 @@ namespace UnwillingFront.Projectiles
         public event BulletHitHandler BulletHit;
         public event BulletMissHandler BulletMissed;
         public event BulletNearMissHandler NearMiss;
+        public event CoverBreachHandler CoverBreached;
 
         Bullet[] _bullets = Array.Empty<Bullet>();
         int _count;
         bool _stepping;
         bool _clearRequested;
+        System.Random _random;
 
         readonly List<NearMissListener> _listeners = new List<NearMissListener>();
         readonly NearMissGrid _nearMissGrid = new NearMissGrid();
@@ -77,6 +81,7 @@ namespace UnwillingFront.Projectiles
             _bullets = new Bullet[config.maxActiveBullets];
             _count = 0;
             DroppedCount = 0;
+            _random = new System.Random(config.ricochetSeed);
         }
 
         void OnDisable()
@@ -102,7 +107,7 @@ namespace UnwillingFront.Projectiles
                 velocity = direction.normalized * (data.muzzleVelocity * config.speedScale),
                 data = data,
                 shooter = shooter,
-                power = data.penetration,
+                power = 1f,
                 isTracer = data.IsTracerShot(shotIndex),
             };
             return true;
@@ -158,7 +163,7 @@ namespace UnwillingFront.Projectiles
         bool StepBullet(ref Bullet b, float dt, BulletNearMissHandler nearMiss)
         {
             Vector3 gravity = Physics.gravity * b.data.gravityScale;
-            Vector3 start = b.position;
+            Vector3 legStart = b.position;
             Vector3 delta = b.velocity * dt + gravity * (0.5f * dt * dt);
             float length = delta.magnitude;
             if (length <= 0f) return false;
@@ -166,7 +171,7 @@ namespace UnwillingFront.Projectiles
             Vector3 direction = delta / length;
             float remaining = Mathf.Min(length, b.data.maxRange - b.distance);
             float secondsPerMeter = dt / length;
-            Vector3 from = start;
+            Vector3 from = legStart;
             b.velocity += gravity * dt;
 
             bool landed = false;
@@ -177,63 +182,129 @@ namespace UnwillingFront.Projectiles
                 if (!Physics.Raycast(from, direction, out RaycastHit hit, remaining, config.hitMask, QueryTriggerInteraction.Ignore))
                 {
                     from += direction * remaining;
-                    b.distance += remaining;
-                    b.age += remaining * secondsPerMeter;
+                    Advance(ref b, remaining, secondsPerMeter);
                     break;
                 }
 
-                b.distance += hit.distance;
-                b.age += hit.distance * secondsPerMeter;
+                Advance(ref b, hit.distance, secondsPerMeter);
                 remaining -= hit.distance;
                 from = hit.point;
 
-                if (!ResolveHit(ref b, hit, direction, out float speedKept))
+                HitOutcome outcome = ResolveHit(ref b, hit, ref direction, out float speedKept);
+                if (outcome == HitOutcome.Stopped)
                 {
                     landed = true;
                     break;
                 }
 
-                b.velocity *= speedKept;
+                if (outcome == HitOutcome.Ricocheted)
+                {
+                    if (nearMiss != null) _nearMissGrid.Check(b, legStart, from, config.nearMissRadius, nearMiss);
+                    legStart = from;
+                    b.velocity = direction * (b.velocity.magnitude * speedKept);
+                    b.legDistance = 0f;
+                    b.ricochets++;
+                    from += hit.normal * config.penetrationSkin;
+                }
+                else
+                {
+                    b.velocity *= speedKept;
+                    from += direction * config.penetrationSkin;
+                    b.distance += config.penetrationSkin;
+                }
                 secondsPerMeter /= speedKept;
                 remaining = remaining * speedKept - config.penetrationSkin;
-                from += direction * config.penetrationSkin;
-                b.distance += config.penetrationSkin;
                 if (++hits >= config.maxHitsPerStep) break;
             }
 
             b.position = from;
-            if (nearMiss != null) _nearMissGrid.Check(b, start, from, config.nearMissRadius, nearMiss);
+            if (nearMiss != null) _nearMissGrid.Check(b, legStart, from, config.nearMissRadius, nearMiss);
 
             bool alive = !landed && b.distance < b.data.maxRange && b.age < b.data.maxLifetime;
             if (!alive && !b.hitBody) BulletMissed?.Invoke(new BulletMiss(from, landed, b.data));
             return alive;
         }
 
-        /// <returns>true เมื่อกระสุนทะลุไปต่อ</returns>
-        bool ResolveHit(ref Bullet b, in RaycastHit hit, Vector3 direction, out float speedKept)
+        static void Advance(ref Bullet b, float meters, float secondsPerMeter)
         {
-            LastStepHits++;
-            float powerBefore = b.power;
+            b.distance += meters;
+            b.legDistance += meters;
+            b.age += meters * secondsPerMeter;
+        }
+
+        /// <summary>ตัดสินว่าชิ้นที่โดนทำให้กระสุนหยุด ทะลุ หรือแฉลบ และส่ง event</summary>
+        HitOutcome ResolveHit(ref Bullet b, in RaycastHit hit, ref Vector3 direction, out float speedKept)
+        {
             speedKept = 1f;
+            float powerBefore = b.power;
+            float fullPenetration = b.data.PenetrationAt(b.distance);
+            float penetration = fullPenetration * b.power;
 
             if (hit.collider.TryGetComponent(out BodyHitbox hitbox))
             {
                 b.power = 0f; // รอบนี้ร่างกายหยุดกระสุน (DESIGN_QUESTIONS Q-003)
                 b.hitBody = true;
+                LastStepHits++;
+                BulletHit?.Invoke(new BulletHit(hit, hitbox, direction, b, HitOutcome.Stopped, powerBefore, penetration, 1f));
+                return HitOutcome.Stopped;
+            }
+
+            hit.collider.TryGetComponent(out CoverMaterial material);
+            CoverRule rule = config.GetRule(material != null ? material.coverClass : config.defaultCover);
+            bool erodes = config.erosionEnabled && material != null && material.erodible && rule.wearToBreach > 0f;
+            float strength = erodes ? material.GetStrength(hit.point) : 1f;
+            if (strength <= 0f) return HitOutcome.Penetrated; // ลอดรู ไม่โดนอะไร
+
+            LastStepHits++;
+            Vector3 incoming = direction;
+            HitOutcome outcome;
+            bool breached = false;
+
+            if (TryRicochet(b, hit.normal, rule, ref direction))
+            {
+                outcome = HitOutcome.Ricocheted;
+                b.power *= config.ricochetPowerKept;
+                speedKept = config.ricochetSpeedKept;
             }
             else
             {
-                CoverClass cover = hit.collider.TryGetComponent(out CoverMaterial material)
-                    ? material.coverClass
-                    : config.defaultCover;
-                CoverRule rule = config.GetRule(cover);
-                b.power = rule.stopsAll ? 0f : Mathf.Max(0f, b.power - rule.penetrationCost);
-                speedKept = rule.speedKept;
+                float cost = rule.penetrationCost * strength;
+                bool stops = rule.stopsAll || penetration <= cost;
+                outcome = stops ? HitOutcome.Stopped : HitOutcome.Penetrated;
+                b.power = stops ? 0f : (penetration - cost) / fullPenetration;
+                if (!stops) speedKept = Mathf.Lerp(1f, rule.speedKept, strength);
+                if (erodes)
+                {
+                    // สึกตามแรงที่ผิวรับจริง: หยุดกระสุน = รับทั้งหมด, ทะลุ = รับเท่าที่ขวางไว้
+                    float absorbed = stops ? penetration : rule.penetrationCost;
+                    breached = material.Erode(hit.point, absorbed / rule.wearToBreach, config.erosionCellSize);
+                    strength = material.GetStrength(hit.point);
+                }
             }
 
-            float full = b.data.penetration;
-            BulletHit?.Invoke(new BulletHit(hit, hitbox, direction, b, powerBefore / full, b.power / full, b.distance, b.age));
-            return b.power > 0f;
+            BulletHit?.Invoke(new BulletHit(hit, null, incoming, b, outcome, powerBefore, penetration, strength));
+            if (breached) CoverBreached?.Invoke(new CoverBreach(material, hit.point, hit.normal));
+            return outcome;
+        }
+
+        bool TryRicochet(in Bullet b, Vector3 normal, in CoverRule rule, ref Vector3 direction)
+        {
+            if (b.ricochets >= config.maxRicochets || rule.ricochetMaxAngle <= 0f) return false;
+            float intoSurface = -Vector3.Dot(direction, normal);
+            float angle = Mathf.Asin(Mathf.Clamp01(intoSurface)) * Mathf.Rad2Deg;
+            if (angle >= rule.ricochetMaxAngle) return false;
+            if (_random.NextDouble() >= rule.ricochetChance * (1f - angle / rule.ricochetMaxAngle)) return false;
+
+            Vector3 reflected = Vector3.Reflect(direction, normal);
+            Vector3 side = Vector3.Cross(reflected, normal).normalized;
+            float pitch = (float)(_random.NextDouble() * 2.0 - 1.0) * config.ricochetSpread;
+            float yaw = (float)(_random.NextDouble() * 2.0 - 1.0) * config.ricochetSpread;
+            reflected = Quaternion.AngleAxis(yaw, normal) * Quaternion.AngleAxis(pitch, side) * reflected;
+            // ความเพี้ยนต้องไม่กดกระสุนกลับลงผิว
+            float away = Vector3.Dot(reflected, normal);
+            if (away < 0f) reflected -= normal * (2f * away);
+            direction = reflected.normalized;
+            return true;
         }
     }
 }

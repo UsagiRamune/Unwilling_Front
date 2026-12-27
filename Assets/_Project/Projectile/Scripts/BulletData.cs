@@ -20,6 +20,15 @@ namespace UnwillingFront.Projectiles
         [Tooltip("พลังทะลุ เทียบกับ penetrationCost ของที่กำบังใน ProjectileConfig")]
         [Min(0.01f)] public float penetration = 40f;
 
+        [Tooltip("ทะลุได้เต็มแรงจนถึงระยะนี้ (ม.) จากนั้นค่อยๆ ลด")]
+        [Min(0f)] public float penetrationFullRange = 100f;
+
+        [Tooltip("แรงทะลุลดถึงต่ำสุดที่ระยะนี้ (ม.)")]
+        [Min(0f)] public float penetrationMinRange = 800f;
+
+        [Tooltip("สัดส่วนแรงทะลุที่เหลือตอนต่ำสุด")]
+        [Range(0f, 1f)] public float penetrationFarFactor = 0.35f;
+
         [Tooltip("ตัดกระสุนทิ้งเมื่อเดินทางเกินระยะนี้ (ม.)")]
         [Min(1f)] public float maxRange = 1000f;
 
@@ -31,6 +40,15 @@ namespace UnwillingFront.Projectiles
 
         [Tooltip("ใส่ tracer ทุกกี่นัด (0 = ไม่มี)")]
         [Min(0)] public int tracerEvery = 5;
+
+        /// <summary>แรงทะลุที่ระยะนี้ ก่อนหักที่เสียไปกับของที่ทะลุมาแล้ว</summary>
+        public float PenetrationAt(float distance)
+        {
+            float t = penetrationMinRange > penetrationFullRange
+                ? Mathf.InverseLerp(penetrationFullRange, penetrationMinRange, distance)
+                : distance > penetrationFullRange ? 1f : 0f;
+            return penetration * Mathf.Lerp(1f, penetrationFarFactor, t);
+        }
 
         public bool IsTracerShot(int shotIndex) => tracerEvery > 0 && shotIndex % tracerEvery == 0;
     }

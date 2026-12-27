@@ -47,8 +47,9 @@ namespace UnwillingFront.Projectiles
             for (int i = 0; i < bullets.Length; i++)
             {
                 ref readonly Bullet b = ref bullets[i];
-                if (b.isTracer != tracers) continue;
-                float length = Mathf.Min(config.tracerLength * lengthScale, b.distance); // หางไม่ยื่นย้อนหลังปากกระบอก
+                bool bright = b.isTracer || (config.brightRicochet && b.ricochets > 0);
+                if (bright != tracers) continue;
+                float length = Mathf.Min(config.tracerLength * lengthScale, b.legDistance); // หางไม่ยื่นย้อนหลังปากกระบอกหรือจุดแฉลบ
                 if (length <= 0f) continue;
 
                 Vector3 direction = b.velocity.normalized;

@@ -2,7 +2,9 @@ using UnityEngine;
 
 namespace UnwillingFront.Projectiles
 {
-    /// <summary>กระสุนโดน collider อะไรก็ตาม รวมถึงที่กำบังที่มันทะลุผ่าน</summary>
+    public enum HitOutcome { Stopped, Penetrated, Ricocheted }
+
+    /// <summary>กระสุนโดน collider อะไรก็ตาม รวมถึงที่ทะลุผ่านและที่แฉลบ (ลอดรูที่พังแล้วไม่นับ)</summary>
     public readonly struct BulletHit
     {
         public readonly Collider collider;
@@ -14,14 +16,16 @@ namespace UnwillingFront.Projectiles
         public readonly GameObject shooter;
         public readonly float powerAtImpact;  // 0..1 ก่อนโดนชิ้นนี้
         public readonly float powerRemaining; // 0..1 หลังโดนชิ้นนี้ (0 = หยุด)
+        public readonly float penetration;    // แรงทะลุจริงตอนโดน คิดระยะทางแล้ว
+        public readonly float coverStrength;  // 0..1 ความแข็งแรงของช่องที่โดนหลังนัดนี้ (1 ถ้าไม่ใช่ของที่สึกได้)
+        public readonly HitOutcome outcome;
         public readonly float distance;       // ระยะเดินทางจากปากกระบอก
         public readonly float flightTime;
 
         public BodyPart Part => hitbox != null ? hitbox.part : BodyPart.None;
-        public bool Penetrated => powerRemaining > 0f;
 
         public BulletHit(in RaycastHit hit, BodyHitbox hitbox, Vector3 direction, in Bullet source,
-            float powerAtImpact, float powerRemaining, float distance, float flightTime)
+            HitOutcome outcome, float powerAtImpact, float penetration, float coverStrength)
         {
             collider = hit.collider;
             this.hitbox = hitbox;
@@ -31,9 +35,12 @@ namespace UnwillingFront.Projectiles
             bullet = source.data;
             shooter = source.shooter;
             this.powerAtImpact = powerAtImpact;
-            this.powerRemaining = powerRemaining;
-            this.distance = distance;
-            this.flightTime = flightTime;
+            powerRemaining = source.power;
+            this.penetration = penetration;
+            this.coverStrength = coverStrength;
+            this.outcome = outcome;
+            distance = source.distance;
+            flightTime = source.age;
         }
     }
 
@@ -68,6 +75,22 @@ namespace UnwillingFront.Projectiles
         }
     }
 
+    /// <summary>ช่องหนึ่งของที่กำบังสึกจนเป็นรู ฝั่งแสดงผลและระบบพังใช้ต่อ</summary>
+    public readonly struct CoverBreach
+    {
+        public readonly CoverMaterial cover;
+        public readonly Vector3 point;
+        public readonly Vector3 normal;
+
+        public CoverBreach(CoverMaterial cover, Vector3 point, Vector3 normal)
+        {
+            this.cover = cover;
+            this.point = point;
+            this.normal = normal;
+        }
+    }
+
+    public delegate void CoverBreachHandler(in CoverBreach breach);
     public delegate void BulletHitHandler(in BulletHit hit);
     public delegate void BulletMissHandler(in BulletMiss miss);
     public delegate void BulletNearMissHandler(in BulletNearMiss nearMiss);
