@@ -21,6 +21,10 @@ namespace UnwillingFront.Projectiles
         [Range(0f, 45f)] public float roughness;
         [Tooltip("ทะลุทุกมุมเสมอ ไม่แฉลบ (กระจก ไม้บาง) เสียพลังต่อแผ่นไม่เกิน maxLayerLoss")]
         public bool alwaysPenetrates;
+        [Tooltip("กำแพงสึก: ช่องหนึ่งรับแรงได้กี่เท่าของแรงที่ใช้เจาะทะลุมันตรงๆ ก่อนเป็นรู")]
+        [Min(0f)] public float wearToughness;
+        [Tooltip("กำแพงสึก: กระสุนที่แรงทะลุตอนออกปืนต่ำกว่านี้ไม่ทำให้สึก (กันพิสทอลเจาะคอนกรีต)")]
+        [Min(0f)] public float minWearPenetration;
     }
 
     /// <summary>config เดียวของระบบกระสุน</summary>
@@ -50,12 +54,12 @@ namespace UnwillingFront.Projectiles
         public CoverType defaultCover = CoverType.Concrete;
         public CoverRule[] coverRules =
         {
-            new CoverRule { type = CoverType.Glass, resistancePerCm = 0.5f, alwaysPenetrates = true },
-            new CoverRule { type = CoverType.Wood, resistancePerCm = 2f },
-            new CoverRule { type = CoverType.Metal, resistancePerCm = 50f, ricochetAngle = 25f, roughness = 1f },
-            new CoverRule { type = CoverType.Concrete, resistancePerCm = 8f, ricochetAngle = 15f, roughness = 5f },
-            new CoverRule { type = CoverType.Earth, resistancePerCm = 3f, ricochetAngle = 3f, roughness = 15f },
-            new CoverRule { type = CoverType.WoodThin, resistancePerCm = 0.4f, alwaysPenetrates = true },
+            new CoverRule { type = CoverType.Glass, resistancePerCm = 0.5f, alwaysPenetrates = true, wearToughness = 10f },
+            new CoverRule { type = CoverType.Wood, resistancePerCm = 2f, wearToughness = 10f },
+            new CoverRule { type = CoverType.Metal, resistancePerCm = 50f, ricochetAngle = 25f, roughness = 1f, wearToughness = 10f, minWearPenetration = 20f },
+            new CoverRule { type = CoverType.Concrete, resistancePerCm = 8f, ricochetAngle = 15f, roughness = 5f, wearToughness = 15f, minWearPenetration = 20f },
+            new CoverRule { type = CoverType.Earth, resistancePerCm = 3f, ricochetAngle = 3f, roughness = 15f, wearToughness = 10f },
+            new CoverRule { type = CoverType.WoodThin, resistancePerCm = 0.4f, alwaysPenetrates = true, wearToughness = 10f },
         };
         [Tooltip("ขนาดลอนความขรุขระของผิว (ม.)")]
         [Min(0.01f)] public float roughnessScale = 0.15f;
@@ -80,8 +84,6 @@ namespace UnwillingFront.Projectiles
         public bool erosionEnabled = true;
         [Tooltip("ขนาดช่องบนผิวที่สึกแยกกัน (ม.)")]
         [Min(0.05f)] public float erosionCellSize = 0.25f;
-        [Tooltip("ช่องหนึ่งรับแรงได้กี่เท่าของแรงที่ต้องใช้เจาะทะลุมันตรงๆ ก่อนเป็นรู")]
-        [Min(1f)] public float erosionToughness = 10f;
 
         [Header("Near miss")]
         [Tooltip("กระสุนผ่านใกล้กว่านี้ (ม.) จะส่ง NearMiss")]

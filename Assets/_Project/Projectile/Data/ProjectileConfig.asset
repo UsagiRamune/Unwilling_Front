@@ -29,31 +29,43 @@ MonoBehaviour:
     ricochetAngle: 0
     roughness: 0
     alwaysPenetrates: 1
+    wearToughness: 10
+    minWearPenetration: 0
   - type: 1
     resistancePerCm: 2
     ricochetAngle: 0
     roughness: 0
     alwaysPenetrates: 0
+    wearToughness: 10
+    minWearPenetration: 0
   - type: 2
     resistancePerCm: 50
     ricochetAngle: 25
     roughness: 1
     alwaysPenetrates: 0
+    wearToughness: 10
+    minWearPenetration: 20
   - type: 3
     resistancePerCm: 8
     ricochetAngle: 15
     roughness: 5
     alwaysPenetrates: 0
+    wearToughness: 15
+    minWearPenetration: 20
   - type: 4
     resistancePerCm: 3
     ricochetAngle: 3
     roughness: 15
     alwaysPenetrates: 0
+    wearToughness: 10
+    minWearPenetration: 0
   - type: 5
     resistancePerCm: 0.4
     ricochetAngle: 0
     roughness: 0
     alwaysPenetrates: 1
+    wearToughness: 10
+    minWearPenetration: 0
   roughnessScale: 0.15
   exitDeflection: 10
   maxRicochets: 2
@@ -64,7 +76,6 @@ MonoBehaviour:
   ricochetWeakBonus: 0.5
   erosionEnabled: 1
   erosionCellSize: 0.25
-  erosionToughness: 10
   nearMissRadius: 2
   nearMissCellSize: 16
   tracerLength: 12

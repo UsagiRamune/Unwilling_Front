@@ -43,6 +43,7 @@ namespace UnwillingFront.Projectiles.EditorTools
                 system.Config.erosionEnabled = false;
                 checks.Materials();
                 system.Config.erosionEnabled = true;
+                checks.Wear();
             }
             catch (Exception e)
             {
@@ -136,6 +137,51 @@ namespace UnwillingFront.Projectiles.EditorTools
                 float percent = 100f * ricochets / spots;
                 Check(Mathf.Abs(percent - expected) <= 2f, $"Earth {angle}° แฉลบ {percent:0}% ของจุด (เดิม {expected}%)");
             }
+        }
+
+        // ---------- W2 กำแพงสึก ----------
+
+        void Wear()
+        {
+            Rounds("Wall_Concrete", _rifle, 81, 99);
+            Rounds("Wall_Concrete", _heavy, 47, 57);
+            Rounds("Wall_SheetMetal", _rifle, 13, 13);
+            Rounds("Wall_SheetMetal", _heavy, 10, 10);
+            Rounds("Wall_Concrete_15cm", _rifle, 1, 1000);
+            Rounds("Wall_Concrete_15cm", _heavy, 1, 1000);
+            foreach (string wall in new[] { "Wall_Concrete", "Wall_SheetMetal" })
+            {
+                var cover = GameObject.Find(wall).GetComponent<CoverMaterial>();
+                cover.ResetErosion();
+                Vector3 point = cover.transform.position + new Vector3(0.12f, 0.1f, 0f);
+                for (int i = 0; i < 300; i++) Shoot(_pistol, point + Vector3.back * 5f, Vector3.forward);
+                Check(cover.GetStrength(point) >= 1f, $"{wall} พิสทอล 300 นัด เหลือ {cover.GetStrength(point) * 100f:0}%");
+            }
+        }
+
+        void Rounds(string wall, BulletData bullet, int min, int max)
+        {
+            var cover = GameObject.Find(wall).GetComponent<CoverMaterial>();
+            cover.ResetErosion();
+            _breaches = 0;
+            Vector3 point = cover.transform.position + new Vector3(0.12f, 0.1f, 0f);
+            CoverRule rule = _system.Config.GetRule(cover.type);
+            float needed = rule.resistancePerCm * 100f * cover.transform.localScale.z;
+            // ความแข็งแรงที่กระสุนนัดนี้เริ่มเจาะส่วนที่เหลือไหว
+            float leakStrength = bullet.penetration * (1f - _system.Config.minPower) / needed;
+            int rounds = 0, firstPass = 0, early = 0;
+            while (_breaches == 0 && rounds < 1000)
+            {
+                float before = cover.GetStrength(point);
+                Shoot(bullet, point + Vector3.back * 5f, Vector3.forward);
+                rounds++;
+                if (_hits[0].outcome != HitOutcome.Penetrated) continue;
+                if (firstPass == 0) firstPass = rounds;
+                if (before > leakStrength + 0.001f) early++;
+            }
+            cover.ResetErosion();
+            Check(rounds >= min && rounds <= max && early == 0,
+                $"{wall} {bullet.name}: เริ่มเล็ดลอดนัดที่ {firstPass}, เป็นรูนัดที่ {rounds}, เล็ดลอดก่อนจุดที่ควร {early} นัด");
         }
 
         HitOutcome ShootPanel(BulletData bullet, CoverType type, float thickness)

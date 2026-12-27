@@ -306,9 +306,9 @@ namespace UnwillingFront.Projectiles
             }
 
             bool breached = false;
-            if (erodes)
+            if (erodes && rule.wearToughness > 0f && b.data.penetration >= rule.minWearPenetration)
             {
-                breached = material.Erode(hit.point, absorbed, resistance * config.erosionToughness, config.erosionCellSize);
+                breached = material.Erode(hit.point, absorbed, resistance * rule.wearToughness, config.erosionCellSize);
                 strength = material.GetStrength(hit.point);
             }
 
