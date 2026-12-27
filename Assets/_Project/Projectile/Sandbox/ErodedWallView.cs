@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -6,6 +7,7 @@ namespace UnwillingFront.Projectiles.Sandbox
 {
     /// <summary>ตัวทดลอง: เจาะรูใน mesh ของกำแพงกล่องตามช่องที่พัง สร้าง mesh ใหม่เฉพาะตอนมีรูเพิ่ม</summary>
     [RequireComponent(typeof(CoverMaterial), typeof(MeshFilter))]
+    [NoAutoStaticsCleanup] // บัฟเฟอร์ชั่วคราว ล้างทุกครั้งก่อนใช้
     public sealed class ErodedWallView : MonoBehaviour
     {
         [SerializeField] ProjectileSystem system;
@@ -13,9 +15,12 @@ namespace UnwillingFront.Projectiles.Sandbox
         CoverMaterial _cover;
         MeshFilter _filter;
         Mesh _original, _mesh;
-        readonly List<Vector3> _vertices = new List<Vector3>();
-        readonly List<Vector3> _normals = new List<Vector3>();
-        readonly List<int> _triangles = new List<int>();
+
+        // ใช้ร่วมกันทุกกำแพง: ถ้าแยกแผ่นละชุด ตอนพังพร้อมกันจะจองหน่วยความจำรัวๆ จน GC กระตุก
+        const int BufferCells = 256;
+        static readonly List<Vector3> _vertices = new List<Vector3>(BufferCells * 24);
+        static readonly List<Vector3> _normals = new List<Vector3>(BufferCells * 24);
+        static readonly List<int> _triangles = new List<int>(BufferCells * 36);
 
         void Awake()
         {
