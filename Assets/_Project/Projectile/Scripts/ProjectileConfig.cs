@@ -3,7 +3,11 @@ using UnityEngine;
 
 namespace UnwillingFront.Projectiles
 {
-    public enum CoverType { Glass, Wood, Metal, Concrete, Earth }
+    /// <summary>
+    /// Wood = ไม้ตัน (ต้นไม้ ท่อนซุง คาน) · WoodThin = ไม้หนาไม่เกิน 6 ซม. (ประตู ฝาบ้าน เฟอร์นิเจอร์)
+    /// เพิ่มชนิดใหม่ต่อท้ายเท่านั้น เลขถูกบันทึกใน scene/prefab
+    /// </summary>
+    public enum CoverType { Glass, Wood, Metal, Concrete, Earth, WoodThin }
 
     [Serializable]
     public struct CoverRule
@@ -15,6 +19,8 @@ namespace UnwillingFront.Projectiles
         [Range(0f, 90f)] public float ricochetAngle;
         [Tooltip("ความขรุขระของผิว (องศา) ผิวแต่ละจุดเอียงไม่เท่ากัน จุดเดิมเอียงเท่าเดิมเสมอ")]
         [Range(0f, 45f)] public float roughness;
+        [Tooltip("ทะลุทุกมุมเสมอ ไม่แฉลบ (กระจก ไม้บาง) เสียพลังต่อแผ่นไม่เกิน maxLayerLoss")]
+        public bool alwaysPenetrates;
     }
 
     /// <summary>config เดียวของระบบกระสุน</summary>
@@ -32,8 +38,10 @@ namespace UnwillingFront.Projectiles
         [Tooltip("ระยะขยับเข้าไปในผิวหลังทะลุ (ม.) ต้องบางกว่าที่กำบังที่บางสุด")]
         [Min(0.0001f)] public float penetrationSkin = 0.002f;
 
-        [Tooltip("ถ้าทะลุแล้วแรงเหลือน้อยกว่าสัดส่วนนี้ ถือว่าติดอยู่ในเนื้อ")]
-        [Range(0.001f, 0.5f)] public float minExitPower = 0.03f;
+        [Tooltip("พลังเหลือต่ำกว่านี้ (0..1 ของตอนออกปืน) เอากระสุนออก")]
+        [Range(0.001f, 0.5f)] public float minPower = 0.05f;
+        [Tooltip("วัสดุที่ทะลุเสมอทำให้เสียพลังต่อแผ่นได้ไม่เกินสัดส่วนนี้")]
+        [Range(0f, 1f)] public float maxLayerLoss = 0.75f;
         [Tooltip("ระยะเจาะไกลสุดต่อชิ้น (ม.)")]
         [Min(0.01f)] public float maxPenetrationDepth = 3f;
 
@@ -42,11 +50,12 @@ namespace UnwillingFront.Projectiles
         public CoverType defaultCover = CoverType.Concrete;
         public CoverRule[] coverRules =
         {
-            new CoverRule { type = CoverType.Glass, resistancePerCm = 0.5f },
-            new CoverRule { type = CoverType.Wood, resistancePerCm = 0.4f },
+            new CoverRule { type = CoverType.Glass, resistancePerCm = 0.5f, alwaysPenetrates = true },
+            new CoverRule { type = CoverType.Wood, resistancePerCm = 2f },
             new CoverRule { type = CoverType.Metal, resistancePerCm = 50f, ricochetAngle = 25f, roughness = 1f },
             new CoverRule { type = CoverType.Concrete, resistancePerCm = 8f, ricochetAngle = 15f, roughness = 5f },
             new CoverRule { type = CoverType.Earth, resistancePerCm = 3f, ricochetAngle = 3f, roughness = 15f },
+            new CoverRule { type = CoverType.WoodThin, resistancePerCm = 0.4f, alwaysPenetrates = true },
         };
         [Tooltip("ขนาดลอนความขรุขระของผิว (ม.)")]
         [Min(0.01f)] public float roughnessScale = 0.15f;

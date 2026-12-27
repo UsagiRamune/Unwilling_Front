@@ -1,0 +1,12 @@
+{
+    "name": "UnwillingFront.Projectile.Editor",
+    "rootNamespace": "UnwillingFront.Projectiles.EditorTools",
+    "references": [
+        "UnwillingFront.Projectile",
+        "UnwillingFront.Projectile.Sandbox"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}

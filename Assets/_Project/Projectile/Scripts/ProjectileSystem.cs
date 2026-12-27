@@ -269,11 +269,17 @@ namespace UnwillingFront.Projectiles
             HitOutcome outcome;
             float absorbed;
 
-            if (TryMeasurePath(hit, incoming, penetration * (1f - config.minExitPower), resistance * strength, out pathThickness))
+            // เหลือไว้เท่าพลังขั้นต่ำ เจาะแล้วเหลือน้อยกว่านั้น = ติดอยู่ในเนื้อ
+            float spendable = penetration - config.minPower * fullPenetration;
+
+            if (rule.alwaysPenetrates
+                ? MeasureThinLayer(hit, incoming, out pathThickness)
+                : TryMeasurePath(hit, incoming, spendable, resistance * strength, out pathThickness))
             {
                 outcome = HitOutcome.Penetrated;
-                float left = penetration - resistance * strength * pathThickness;
-                float kept = left / penetration;
+                float kept = 1f - resistance * strength * pathThickness / penetration;
+                if (rule.alwaysPenetrates) kept = Mathf.Max(kept, 1f - config.maxLayerLoss);
+                float left = penetration * kept;
                 b.power = left / fullPenetration;
                 speedKept = Mathf.Sqrt(kept); // แรงที่เหลือเทียบเป็นพลังงาน
                 absorbed = Mathf.Min(penetration, resistance * pathThickness);
@@ -291,6 +297,12 @@ namespace UnwillingFront.Projectiles
                 outcome = HitOutcome.Stopped;
                 b.power = 0f;
                 absorbed = penetration;
+            }
+
+            if (outcome != HitOutcome.Stopped && b.power < config.minPower)
+            {
+                outcome = HitOutcome.Stopped; // หมดแรงหลังผ่านแผ่นนี้หรือหลังแฉลบ
+                b.power = 0f;
             }
 
             bool breached = false;
@@ -319,6 +331,15 @@ namespace UnwillingFront.Projectiles
             var back = new Ray(hit.point + direction * reach, -direction);
             if (!hit.collider.Raycast(back, out RaycastHit exit, reach)) return false;
             thickness = Mathf.Max(0f, reach - exit.distance);
+            return true;
+        }
+
+        /// <summary>แผ่นที่ทะลุเสมอ: วัดเนื้อจริงเพื่อคิดพลังที่เสีย ยาวเกินที่วัดได้ก็ยังทะลุ</summary>
+        bool MeasureThinLayer(in RaycastHit hit, Vector3 direction, out float thickness)
+        {
+            float reach = config.maxPenetrationDepth;
+            var back = new Ray(hit.point + direction * reach, -direction);
+            thickness = hit.collider.Raycast(back, out RaycastHit exit, reach) ? Mathf.Max(0f, reach - exit.distance) : reach;
             return true;
         }
 

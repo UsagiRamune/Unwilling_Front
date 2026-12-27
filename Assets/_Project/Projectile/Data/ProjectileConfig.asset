@@ -19,7 +19,8 @@ MonoBehaviour:
     m_Bits: 4294967295
   maxHitsPerStep: 4
   penetrationSkin: 0.002
-  minExitPower: 0.03
+  minPower: 0.05
+  maxLayerLoss: 0.75
   maxPenetrationDepth: 3
   defaultCover: 3
   coverRules:
@@ -27,22 +28,32 @@ MonoBehaviour:
     resistancePerCm: 0.5
     ricochetAngle: 0
     roughness: 0
+    alwaysPenetrates: 1
   - type: 1
-    resistancePerCm: 0.4
+    resistancePerCm: 2
     ricochetAngle: 0
     roughness: 0
+    alwaysPenetrates: 0
   - type: 2
     resistancePerCm: 50
     ricochetAngle: 25
     roughness: 1
+    alwaysPenetrates: 0
   - type: 3
     resistancePerCm: 8
     ricochetAngle: 15
     roughness: 5
+    alwaysPenetrates: 0
   - type: 4
     resistancePerCm: 3
     ricochetAngle: 3
     roughness: 15
+    alwaysPenetrates: 0
+  - type: 5
+    resistancePerCm: 0.4
+    ricochetAngle: 0
+    roughness: 0
+    alwaysPenetrates: 1
   roughnessScale: 0.15
   exitDeflection: 10
   maxRicochets: 2
