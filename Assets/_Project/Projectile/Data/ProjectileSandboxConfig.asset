@@ -17,6 +17,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3c9c4599dcafe5b42af1712b2decc4e0, type: 2}
   - {fileID: 11400000, guid: 74b72ddcd6f3d5641b09d8ffe7cee928, type: 2}
   roundsPerMinute: 700
+  muzzleOffset: {x: 0.18, y: -0.16, z: 0.6}
+  aimFallbackDistance: 1000
   lookSensitivity: 0.08
   moveSpeed: 8
   normalFov: 60

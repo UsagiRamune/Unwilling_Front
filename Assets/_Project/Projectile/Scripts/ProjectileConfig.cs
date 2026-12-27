@@ -28,6 +28,8 @@ namespace UnwillingFront.Projectiles
     public sealed class ProjectileConfig : ScriptableObject
     {
         [Header("Simulation")]
+        [Tooltip("ตัวคูณความเร็วกระสุนทุกชนิด 1 = ตามจริงใน BulletData ต่ำลง = เห็นกระสุนบินชัดขึ้นและตกมากขึ้น")]
+        [Range(0.1f, 1.5f)] public float speedScale = 0.7f;
         [Tooltip("เพดานกระสุน active พร้อมกัน เกินแล้วนัดใหม่ถูกทิ้งและนับไว้")]
         [Min(1)] public int maxActiveBullets = 4096;
         public LayerMask hitMask = ~0;
@@ -54,9 +56,14 @@ namespace UnwillingFront.Projectiles
 
         [Header("Tracer (แสดงผลอย่างเดียว)")]
         [Min(0f)] public float tracerLength = 12f;
-        [Min(0f)] public float tracerWidth = 0.03f;
-        [Tooltip("ความกว้างขั้นต่ำต่อระยะจากกล้อง ให้ยังเห็นตอนไกล")]
-        [Min(0f)] public float tracerWidthPerMeter = 0.0012f;
+        [Min(0f)] public float tracerWidth = 0.015f;
+        [Tooltip("ความหนาขั้นต่ำบนจอ (pixel) ให้ยังเห็นตอนไกล")]
+        [Min(0f)] public float tracerMinPixels = 3f;
+        [Tooltip("วาดนัดที่ไม่ใช่ tracer ด้วย เป็นเส้นจางและสั้นกว่า")]
+        public bool showPlainBullets = true;
+        [Tooltip("ขนาดของนัดธรรมดาเทียบกับ tracer")]
+        [Range(0f, 1f)] public float plainLengthScale = 0.5f;
+        [Range(0f, 1f)] public float plainWidthScale = 0.6f;
 
         public CoverRule GetRule(CoverClass coverClass)
         {

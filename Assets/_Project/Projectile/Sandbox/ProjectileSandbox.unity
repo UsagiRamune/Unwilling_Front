@@ -2249,6 +2249,7 @@ MonoBehaviour:
   system: {fileID: 1973311173}
   mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
   material: {fileID: 2100000, guid: a23bc6e411e065f4e8e958dd7535c02b, type: 2}
+  plainMaterial: {fileID: 2100000, guid: 6cd1b2b2b07e17847b7613ff9eff81b1, type: 2}
 --- !u!4 &1973311175
 Transform:
   m_ObjectHideFlags: 0

@@ -9,6 +9,10 @@ namespace UnwillingFront.Projectiles.Sandbox
         [Header("Shooter")]
         public BulletData[] bullets;
         [Min(1f)] public float roundsPerMinute = 700f;
+        [Tooltip("ปากกระบอกเทียบกับกล้อง (ขวา บน หน้า) ไม่ใช่กลางจอ จะได้เห็นเส้นกระสุนจากด้านข้าง")]
+        public Vector3 muzzleOffset = new Vector3(0.18f, -0.16f, 0.6f);
+        [Tooltip("ถ้าเล็งไม่โดนอะไร ให้วิถีตัดกับกลางจอที่ระยะนี้ (ม.)")]
+        [Min(1f)] public float aimFallbackDistance = 1000f;
         [Min(0f)] public float lookSensitivity = 0.08f;
         [Min(0f)] public float moveSpeed = 8f;
         [Range(1f, 120f)] public float normalFov = 60f;

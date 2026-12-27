@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace UnwillingFront.Projectiles
 {
-    /// <summary>วาด tracer จากสถานะกระสุน อ่านอย่างเดียว ไม่ยุ่งกับการตัดสินโดน</summary>
+    /// <summary>วาดเส้นกระสุนจากสถานะกระสุน อ่านอย่างเดียว ไม่ยุ่งกับการตัดสินโดน</summary>
     [DefaultExecutionOrder(100)]
     public sealed class TracerView : MonoBehaviour
     {
@@ -11,8 +11,10 @@ namespace UnwillingFront.Projectiles
 
         [SerializeField] ProjectileSystem system;
         [SerializeField] Mesh mesh;
-        [Tooltip("ต้องเปิด GPU Instancing")]
+        [Tooltip("ของนัด tracer ต้องเปิด GPU Instancing")]
         [SerializeField] Material material;
+        [Tooltip("ของนัดธรรมดา ต้องเปิด GPU Instancing")]
+        [SerializeField] Material plainMaterial;
 
         readonly Matrix4x4[] _matrices = new Matrix4x4[BatchSize];
 
@@ -21,26 +23,39 @@ namespace UnwillingFront.Projectiles
         void LateUpdate()
         {
             DrawnCount = 0;
-            if (system == null || mesh == null || material == null) return;
+            if (system == null || mesh == null) return;
             Camera viewer = Camera.main;
             if (viewer == null) return;
 
-            Vector3 eye = viewer.transform.position;
             ProjectileConfig config = system.Config;
-            var renderParams = new RenderParams(material);
+            Draw(viewer, config, true, material, 1f, 1f);
+            if (config.showPlainBullets)
+                Draw(viewer, config, false, plainMaterial, config.plainLengthScale, config.plainWidthScale);
+        }
+
+        void Draw(Camera viewer, ProjectileConfig config, bool tracers, Material drawMaterial, float lengthScale, float widthScale)
+        {
+            if (drawMaterial == null) return;
+            Vector3 eye = viewer.transform.position;
+            // ความกว้างในโลกของหนึ่ง pixel ที่ระยะ 1 ม. คิดตามซูมด้วย เส้นจะได้ไม่อ้วนตอนซูม
+            float pixelPerMeter = 2f * Mathf.Tan(viewer.fieldOfView * 0.5f * Mathf.Deg2Rad) / viewer.pixelHeight;
+            float minWidth = pixelPerMeter * config.tracerMinPixels;
+            var renderParams = new RenderParams(drawMaterial);
             ReadOnlySpan<Bullet> bullets = system.ActiveBullets;
             int batch = 0;
 
             for (int i = 0; i < bullets.Length; i++)
             {
                 ref readonly Bullet b = ref bullets[i];
-                if (!b.isTracer) continue;
-                float length = Mathf.Min(config.tracerLength, b.distance); // หางไม่ยื่นย้อนหลังปากกระบอก
+                if (b.isTracer != tracers) continue;
+                float length = Mathf.Min(config.tracerLength * lengthScale, b.distance); // หางไม่ยื่นย้อนหลังปากกระบอก
                 if (length <= 0f) continue;
 
                 Vector3 direction = b.velocity.normalized;
                 Vector3 center = b.position - direction * (length * 0.5f);
-                float width = Mathf.Max(config.tracerWidth, Vector3.Distance(eye, center) * config.tracerWidthPerMeter);
+                // วัดจากหางซึ่งใกล้กล้องกว่า ถ้าวัดจากกลางเส้น หางที่ปากกระบอกจะอ้วนเป็นแท่ง
+                float nearest = Vector3.Distance(eye, b.position - direction * length);
+                float width = widthScale * Mathf.Max(config.tracerWidth, nearest * minWidth);
                 _matrices[batch++] = Matrix4x4.TRS(center, Quaternion.LookRotation(direction), new Vector3(width, width, length));
                 DrawnCount++;
 

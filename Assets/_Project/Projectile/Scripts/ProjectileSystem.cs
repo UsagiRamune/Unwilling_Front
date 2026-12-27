@@ -99,7 +99,7 @@ namespace UnwillingFront.Projectiles
             _bullets[_count++] = new Bullet
             {
                 position = origin,
-                velocity = direction.normalized * data.muzzleVelocity,
+                velocity = direction.normalized * (data.muzzleVelocity * config.speedScale),
                 data = data,
                 shooter = shooter,
                 power = data.penetration,

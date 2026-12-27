@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e99e5e21b139ddb45ab2c3b785cc7dbe, type: 3}
   m_Name: ProjectileConfig
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.ProjectileConfig
+  speedScale: 0.7
   maxActiveBullets: 4096
   hitMask:
     serializedVersion: 2
@@ -35,5 +36,8 @@ MonoBehaviour:
   nearMissRadius: 2
   nearMissCellSize: 16
   tracerLength: 12
-  tracerWidth: 0.03
-  tracerWidthPerMeter: 0.0012
+  tracerWidth: 0.015
+  tracerMinPixels: 3
+  showPlainBullets: 1
+  plainLengthScale: 0.5
+  plainWidthScale: 0.6

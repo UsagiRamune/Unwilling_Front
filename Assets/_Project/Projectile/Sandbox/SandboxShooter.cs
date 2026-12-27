@@ -74,9 +74,24 @@ namespace UnwillingFront.Projectiles.Sandbox
             float interval = 60f / config.roundsPerMinute;
             while (_cooldown <= 0f)
             {
-                system.Fire(CurrentBullet, view.transform.position, view.transform.forward, gameObject, _shotIndex++);
+                FireOnce();
                 _cooldown += interval;
             }
+        }
+
+        /// <summary>ยิงจากปากกระบอกไปหาจุดที่กลางจอชี้ ไม่ชดเชยกระสุนตก</summary>
+        public void FireOnce()
+        {
+            Transform eye = view.transform;
+            Vector3 muzzle = eye.TransformPoint(config.muzzleOffset);
+            Vector3 forward = eye.forward;
+            Vector3 target = Physics.Raycast(eye.position, forward, out RaycastHit hit, config.aimFallbackDistance,
+                system.Config.hitMask, QueryTriggerInteraction.Ignore)
+                ? hit.point
+                : eye.position + forward * config.aimFallbackDistance;
+            Vector3 direction = target - muzzle;
+            if (Vector3.Dot(direction, forward) <= 0f) direction = forward; // ชิดกำแพงกว่าปากกระบอก
+            system.Fire(CurrentBullet, muzzle, direction, gameObject, _shotIndex++);
         }
 
         void SelectBullet(int index)

@@ -58,7 +58,7 @@ namespace UnwillingFront.Projectiles.Sandbox
                 .Append("   ถูกทิ้ง ").Append(system.DroppedCount).AppendLine();
             _text.AppendFormat("frame {0:0.00} ms   กระสุน {1:0.000} ms   raycast {2}", _timer / _frames * 1000f, _stepSum / _frames, system.LastStepRaycasts).AppendLine();
             _text.Append("โดน ").Append(_hits).Append("   พลาด ").Append(_misses).Append("   เฉียด ").Append(_nearMisses).AppendLine();
-            _text.AppendLine().Append("ใช้ ").Append(bullet.name).AppendFormat("   {0:0} m/s", bullet.muzzleVelocity);
+            _text.AppendLine().Append("ใช้ ").Append(bullet.name).AppendFormat("   {0:0} m/s", bullet.muzzleVelocity * system.Config.speedScale);
             if (shooter.SlowMotion) _text.Append("   [สโลว์]");
             _text.AppendLine();
             if (_hasCover) AppendHit("ทะลุล่าสุด", _cover);

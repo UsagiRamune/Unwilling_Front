@@ -8,7 +8,7 @@ namespace UnwillingFront.Projectiles
     [CreateAssetMenu(menuName = "Unwilling Front/Projectile/Bullet Data", fileName = "Bullet_")]
     public sealed class BulletData : ScriptableObject
     {
-        [Tooltip("ความเร็วหัวกระบอก (m/s)")]
+        [Tooltip("ความเร็วหัวกระบอกตามจริง (m/s) ความเร็วในเกม = ค่านี้ x speedScale ใน ProjectileConfig")]
         [Min(1f)] public float muzzleVelocity = 900f;
 
         [Tooltip("ดาเมจฐานต่อโดน")]
