@@ -37,8 +37,8 @@ namespace UnwillingFront.Projectiles
         [Tooltip("เพดานกระสุน active พร้อมกัน เกินแล้วนัดใหม่ถูกทิ้งและนับไว้")]
         [Min(1)] public int maxActiveBullets = 4096;
         public LayerMask hitMask = ~0;
-        [Tooltip("จำนวนชิ้นที่กระสุนหนึ่งนัดทะลุได้ในหนึ่ง frame")]
-        [Min(1)] public int maxHitsPerStep = 4;
+        [Tooltip("จำนวนชิ้นที่กระสุนหนึ่งนัดผ่านได้ในหนึ่ง frame เกินแล้วไปต่อ frame หน้า")]
+        [Min(1)] public int maxHitsPerStep = 12;
         [Tooltip("ระยะขยับเข้าไปในผิวหลังทะลุ (ม.) ต้องบางกว่าที่กำบังที่บางสุด")]
         [Min(0.0001f)] public float penetrationSkin = 0.002f;
 
@@ -65,6 +65,15 @@ namespace UnwillingFront.Projectiles
         [Min(0.01f)] public float roughnessScale = 0.15f;
         [Tooltip("กระสุนที่ทะลุแล้วเสียแรงหมดพอดีจะเบนไปเท่านี้ (องศา) เสียแรงน้อยก็เบนน้อย")]
         [Range(0f, 45f)] public float exitDeflection = 10f;
+
+        [Header("Body (แรงที่เสียเมื่อทะลุ)")]
+        [Min(0f)] public float headCost = 10f;
+        [Min(0f)] public float torsoCost = 12f;
+        [Min(0f)] public float limbCost = 6f;
+
+        [Header("Damage")]
+        [Tooltip("ตัวคูณดาเมจต่ำสุดจากระยะ (0.5 = ไกลสุดเหลือครึ่งเดียว)")]
+        [Range(0f, 1f)] public float damageRangeFloor = 0.5f;
 
         [Header("Ricochet")]
         [Tooltip("จำนวนครั้งที่กระสุนหนึ่งนัดแฉลบได้ 0 = ปิดระบบ")]
@@ -103,6 +112,23 @@ namespace UnwillingFront.Projectiles
         [Range(0f, 1f)] public float plainWidthScale = 0.6f;
         [Tooltip("นัดที่แฉลบแล้วใช้เส้นสว่างแบบ tracer ให้เห็นชัด")]
         public bool brightRicochet = true;
+
+        public float GetBodyCost(BodyPart part)
+        {
+            switch (part)
+            {
+                case BodyPart.Head: return headCost;
+                case BodyPart.Arm:
+                case BodyPart.Leg: return limbCost;
+                default: return torsoCost;
+            }
+        }
+
+        /// <summary>สูตรดาเมจที่เดียวของเกม (D-025) ระบบอื่นอ่านผลจาก BulletHit.damage</summary>
+        /// <param name="power">พลังที่เหลือตอนโดน 0..1</param>
+        /// <param name="rangeFactor">ผลของระยะ 0..1</param>
+        public float ComputeDamage(BulletData bullet, float power, float rangeFactor) =>
+            bullet.damage * power * Mathf.Lerp(damageRangeFloor, 1f, rangeFactor);
 
         public CoverRule GetRule(CoverType type)
         {

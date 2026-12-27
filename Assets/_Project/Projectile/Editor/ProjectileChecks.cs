@@ -44,6 +44,8 @@ namespace UnwillingFront.Projectiles.EditorTools
                 checks.Materials();
                 system.Config.erosionEnabled = true;
                 checks.Wear();
+                system.Config.erosionEnabled = false;
+                checks.Bodies();
             }
             catch (Exception e)
             {
@@ -182,6 +184,75 @@ namespace UnwillingFront.Projectiles.EditorTools
             cover.ResetErosion();
             Check(rounds >= min && rounds <= max && early == 0,
                 $"{wall} {bullet.name}: เริ่มเล็ดลอดนัดที่ {firstPass}, เป็นรูนัดที่ {rounds}, เล็ดลอดก่อนจุดที่ควร {early} นัด");
+        }
+
+        // ---------- W3 ทะลุตัวคน + ดาเมจ ----------
+
+        void Bodies()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Projectile/Sandbox/TargetDummy.prefab");
+            var root = new GameObject("ProjectileChecks");
+            GameObject Dummy(float x, float z) => Object.Instantiate(prefab, new Vector3(x, 0f, z), Quaternion.identity, root.transform);
+            try
+            {
+                Vector3 place = new Vector3(-1500f, 1.2f, -500f);
+                GameObject a = Dummy(place.x, place.z), back = Dummy(place.x, place.z + 3f);
+                Physics.SyncTransforms();
+                foreach (var (bullet, expected) in new[] { (_rifle, 0.70f), (_heavy, 0.83f), (_pistol, 0.20f) })
+                {
+                    Shoot(bullet, place + Vector3.back * 25f, Vector3.forward);
+                    bool chain = _hits.Count >= 2 && _hits[0].hitbox != null && _hits[0].hitbox.owner == a
+                        && _hits[1].hitbox != null && _hits[1].hitbox.owner == back && _hits[0].Part == BodyPart.Torso;
+                    float power = chain ? _hits[1].powerAtImpact : -1f;
+                    Check(chain && Mathf.Abs(power - expected) < 0.02f, $"ทะลุลำตัว {bullet.name}: โดนคนข้างหลังด้วยพลัง {power * 100f:0}%");
+                }
+
+                foreach (var (range, expected) in new[] { (300f, 0.9f), (500f, 0.8f) })
+                {
+                    float time = range / (_heavy.muzzleVelocity * _system.Config.speedScale);
+                    float drop = 0.5f * -Physics.gravity.y * _heavy.gravityScale * time * time;
+                    Shoot(_heavy, place + Vector3.back * range, new Vector3(0f, drop, range));
+                    bool body = _hits.Count > 0 && _hits[0].hitbox != null;
+                    float factor = body ? _hits[0].damage / (_heavy.damage * _hits[0].powerAtImpact) : -1f;
+                    Check(Mathf.Abs(factor - expected) < 0.01f, $"ดาเมจ 7.62 ที่ {range} ม. ตัวคูณระยะ {factor:0.00}");
+                }
+
+                // ยิงจากในตัวเอง: นัดที่ยังไม่แฉลบต้องไม่โดนตัวเอง
+                Shoot(_rifle, place, Vector3.forward, a);
+                Check(_hits.Count > 0 && _hits.TrueForAll(h => h.hitbox == null || h.hitbox.owner != a), "ยิงจากในตัวไม่โดนตัวเอง");
+
+                // ฝูงหุ่นยืนชิดบนพื้นเหล็ก ให้แฉลบกลับขึ้นมาโดนได้
+                var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                ground.transform.SetParent(root.transform);
+                ground.transform.SetPositionAndRotation(new Vector3(-1500f, 299.5f, 0f), Quaternion.identity);
+                ground.transform.localScale = new Vector3(60f, 1f, 60f);
+                ground.AddComponent<CoverMaterial>().type = CoverType.Metal;
+                for (int i = 0; i < 100; i++)
+                    Object.Instantiate(prefab, new Vector3(-1504.5f + i % 10, 300f, -4.5f + i / 10), Quaternion.identity, root.transform);
+                Physics.SyncTransforms();
+                var random = new System.Random(11); // เลือกแนวยิงเท่านั้น
+                var seen = new HashSet<BodyHitbox>();
+                int repeated = 0, bodyHits = 0, bounced = 0;
+                for (int i = 0; i < 4000; i++)
+                {
+                    var origin = new Vector3(-1510f, 300.2f + (float)random.NextDouble() * 1.5f, -5f + (float)random.NextDouble() * 10f);
+                    var direction = new Vector3(1f, -0.12f * (float)random.NextDouble(), 0.4f * (float)random.NextDouble() - 0.2f);
+                    Shoot(i % 2 == 0 ? _heavy : _rifle, origin, direction);
+                    seen.Clear();
+                    foreach (BulletHit hit in _hits)
+                    {
+                        if (hit.outcome == HitOutcome.Ricocheted) bounced++;
+                        if (hit.hitbox == null) continue;
+                        bodyHits++;
+                        if (!seen.Add(hit.hitbox)) repeated++;
+                    }
+                }
+                Check(repeated == 0 && bodyHits > 1000 && bounced > 100, $"ส่วนเดิมโดนซ้ำ {repeated} ครั้ง จากการโดนตัว {bodyHits} ครั้ง แฉลบ {bounced} ครั้ง");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
         }
 
         HitOutcome ShootPanel(BulletData bullet, CoverType type, float thickness)

@@ -17,7 +17,7 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  maxHitsPerStep: 4
+  maxHitsPerStep: 12
   penetrationSkin: 0.002
   minPower: 0.05
   maxLayerLoss: 0.75
@@ -68,6 +68,10 @@ MonoBehaviour:
     minWearPenetration: 0
   roughnessScale: 0.15
   exitDeflection: 10
+  headCost: 10
+  torsoCost: 12
+  limbCost: 6
+  damageRangeFloor: 0.5
   maxRicochets: 2
   ricochetKeptShallow: 0.85
   ricochetKeptSteep: 0.4

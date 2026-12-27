@@ -88,7 +88,7 @@ namespace UnwillingFront.Projectiles.Sandbox
             float drop = 0.5f * -Physics.gravity.y * hit.bullet.gravityScale * hit.flightTime * hit.flightTime;
             _text.Append(title).Append(": ").Append(hit.collider != null ? hit.collider.name : "-");
             if (hit.Part != BodyPart.None)
-                _text.Append(" [").Append(hit.Part).AppendFormat("] ดาเมจ {0:0.0}", hit.bullet.damage * hit.powerAtImpact);
+                _text.Append(" [").Append(hit.Part).AppendFormat("] ดาเมจ {0:0.0}", hit.damage);
             _text.AppendFormat("   {0:0.0} ม.  {1:0.000} วิ", hit.distance, hit.flightTime);
             if (hit.ricochets == 0) _text.AppendFormat("  ตก {0:0.00} ม.", drop); // แฉลบแล้วสูตรนี้ใช้ไม่ได้
             _text.AppendFormat("  พลัง {0:0}% > {1:0}%  แรงทะลุ {2:0}  มุม {3:0} องศา",

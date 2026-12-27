@@ -19,6 +19,7 @@ namespace UnwillingFront.Projectiles
         public float distance;
         public float legDistance; // ระยะตั้งแต่ออกปืนหรือแฉลบครั้งล่าสุด ฝั่งแสดงผลใช้ไม่ให้หางทะลุผิว
         public int ricochets;
+        public int bodyHits; // จำนวน hitbox ที่โดนแล้ว รายชื่ออยู่ใน ProjectileSystem._bodyHits
         public float age;
         public bool isTracer;
         public bool hitBody;
@@ -43,7 +44,10 @@ namespace UnwillingFront.Projectiles
         public event BulletNearMissHandler NearMiss;
         public event CoverBreachHandler CoverBreached;
 
+        const int MaxBodyHits = 16; // ขนาดบันทึกต่อนัด เกินพอ: กระสุนแรงสุดหมดแรงก่อนถึง
+
         Bullet[] _bullets = Array.Empty<Bullet>();
+        BodyHitbox[] _bodyHits = Array.Empty<BodyHitbox>(); // กันส่วนเดิมโดนซ้ำในนัดเดียว
         int _count;
         bool _stepping;
         bool _clearRequested;
@@ -78,6 +82,7 @@ namespace UnwillingFront.Projectiles
             }
             Instance = this;
             _bullets = new Bullet[config.maxActiveBullets];
+            _bodyHits = new BodyHitbox[config.maxActiveBullets * MaxBodyHits];
             _count = 0;
             DroppedCount = 0;
         }
@@ -141,7 +146,7 @@ namespace UnwillingFront.Projectiles
                 // วนจากท้าย: ลบแบบสลับตัวท้ายมาแทนได้ และนัดที่ event ยิงเพิ่มจะเริ่มเดินใน frame หน้า
                 for (int i = _count - 1; i >= 0; i--)
                 {
-                    if (!StepBullet(ref _bullets[i], dt, nearMiss)) RemoveAt(i);
+                    if (!StepBullet(i, dt, nearMiss)) RemoveAt(i);
                 }
                 _stepping = false;
             }
@@ -154,12 +159,15 @@ namespace UnwillingFront.Projectiles
         {
             _count--;
             _bullets[index] = _bullets[_count];
+            if (_bullets[index].bodyHits > 0 && index != _count)
+                Array.Copy(_bodyHits, _count * MaxBodyHits, _bodyHits, index * MaxBodyHits, _bullets[index].bodyHits);
             _bullets[_count] = default; // ปล่อย reference
         }
 
         /// <returns>false เมื่อกระสุนจบชีวิต</returns>
-        bool StepBullet(ref Bullet b, float dt, BulletNearMissHandler nearMiss)
+        bool StepBullet(int index, float dt, BulletNearMissHandler nearMiss)
         {
+            ref Bullet b = ref _bullets[index];
             Vector3 gravity = Physics.gravity * b.data.gravityScale;
             Vector3 legStart = b.position;
             Vector3 delta = b.velocity * dt + gravity * (0.5f * dt * dt);
@@ -189,7 +197,7 @@ namespace UnwillingFront.Projectiles
                 from = hit.point;
 
                 Vector3 incoming = direction;
-                HitOutcome outcome = ResolveHit(ref b, hit, ref direction, out float speedKept, out float pathThickness);
+                HitOutcome outcome = ResolveHit(index, hit, ref direction, out float speedKept, out float skip);
                 if (outcome == HitOutcome.Stopped)
                 {
                     landed = true;
@@ -209,7 +217,7 @@ namespace UnwillingFront.Projectiles
                 {
                     // ข้ามเนื้อวัสดุไปรูออก ใช้ระยะและเวลาของ frame นี้ตามจริง
                     b.velocity = direction * (b.velocity.magnitude * speedKept);
-                    float through = pathThickness + config.penetrationSkin;
+                    float through = skip + config.penetrationSkin;
                     from = hit.point + incoming * through;
                     Advance(ref b, through, secondsPerMeter);
                     remaining -= through;
@@ -238,24 +246,24 @@ namespace UnwillingFront.Projectiles
         /// ตัดสินว่าหยุด ทะลุ หรือแฉลบ จากวัสดุ ความหนาตามแนวยิง องศา และแรงที่เหลือ ไม่มีการสุ่ม:
         /// ยิงเงื่อนไขเดิมเข้าจุดเดิมได้ผลเดิมเสมอ (จำเป็นกับ co-op ด้วย)
         /// </summary>
-        HitOutcome ResolveHit(ref Bullet b, in RaycastHit hit, ref Vector3 direction, out float speedKept, out float pathThickness)
+        HitOutcome ResolveHit(int index, in RaycastHit hit, ref Vector3 direction, out float speedKept, out float skip)
         {
-            speedKept = 1f;
-            pathThickness = 0f;
-            Vector3 incoming = direction;
-            float powerBefore = b.power;
-            float fullPenetration = b.data.PenetrationAt(b.distance);
-            float penetration = fullPenetration * b.power;
-            float angle = GrazingAngle(incoming, hit.normal);
-
+            ref Bullet b = ref _bullets[index];
             if (hit.collider.TryGetComponent(out BodyHitbox hitbox))
             {
-                b.power = 0f; // รอบนี้ร่างกายหยุดกระสุน (DESIGN_QUESTIONS Q-003)
-                b.hitBody = true;
-                LastStepHits++;
-                BulletHit?.Invoke(new BulletHit(hit, hitbox, incoming, b, HitOutcome.Stopped, powerBefore, penetration, 1f, angle, 0f));
-                return HitOutcome.Stopped;
+                skip = 0f; // ร่างกายซ้อนชิดกันได้ เดินต่อจากผิวเข้า ไม่ข้ามไปรูออก จะได้ไม่พลาดชิ้นถัดไป
+                return ResolveBody(index, hit, hitbox, direction, out speedKept);
             }
+
+            speedKept = 1f;
+            skip = 0f;
+            float pathThickness;
+            Vector3 incoming = direction;
+            float powerBefore = b.power;
+            float rangeFactor = b.data.RangeFactor(b.distance);
+            float fullPenetration = b.data.penetration * rangeFactor;
+            float penetration = fullPenetration * b.power;
+            float angle = GrazingAngle(incoming, hit.normal);
 
             hit.collider.TryGetComponent(out CoverMaterial material);
             CoverRule rule = config.GetRule(material != null ? material.type : config.defaultCover);
@@ -277,6 +285,7 @@ namespace UnwillingFront.Projectiles
                 : TryMeasurePath(hit, incoming, spendable, resistance * strength, out pathThickness))
             {
                 outcome = HitOutcome.Penetrated;
+                skip = pathThickness;
                 float kept = 1f - resistance * strength * pathThickness / penetration;
                 if (rule.alwaysPenetrates) kept = Mathf.Max(kept, 1f - config.maxLayerLoss);
                 float left = penetration * kept;
@@ -312,9 +321,49 @@ namespace UnwillingFront.Projectiles
                 strength = material.GetStrength(hit.point);
             }
 
-            BulletHit?.Invoke(new BulletHit(hit, null, incoming, b, outcome, powerBefore, penetration, strength, angle, pathThickness));
+            BulletHit?.Invoke(new BulletHit(hit, null, incoming, b, outcome, powerBefore, penetration, strength, angle, pathThickness,
+                rangeFactor, config.ComputeDamage(b.data, powerBefore, rangeFactor)));
             if (breached) CoverBreached?.Invoke(new CoverBreach(material, hit.point, hit.normal));
             return outcome;
+        }
+
+        /// <summary>ร่างกายเสียแรงคงที่ตามส่วน (D-024) เหลือแรงก็ไปต่อโดนส่วนอื่นหรือคนข้างหลังได้</summary>
+        HitOutcome ResolveBody(int index, in RaycastHit hit, BodyHitbox hitbox, Vector3 direction, out float speedKept)
+        {
+            ref Bullet b = ref _bullets[index];
+            speedKept = 1f;
+            bool ownBody = b.ricochets == 0 && b.shooter != null && hitbox.owner == b.shooter;
+            if (ownBody || AlreadyHit(index, b.bodyHits, hitbox)) return HitOutcome.Penetrated; // ผ่านไปเฉยๆ ไม่นับ
+
+            LastStepHits++;
+            if (b.bodyHits < MaxBodyHits) _bodyHits[index * MaxBodyHits + b.bodyHits++] = hitbox;
+            b.hitBody = true;
+
+            float powerBefore = b.power;
+            float rangeFactor = b.data.RangeFactor(b.distance);
+            float fullPenetration = b.data.penetration * rangeFactor;
+            float penetration = fullPenetration * powerBefore;
+            float left = penetration - config.GetBodyCost(hitbox.part);
+            bool stops = b.bodyHits >= MaxBodyHits || left <= 0f || left / fullPenetration < config.minPower;
+            b.power = stops ? 0f : left / fullPenetration;
+
+            float pathThickness = 0f;
+            if (!stops)
+            {
+                speedKept = Mathf.Sqrt(left / penetration);
+                MeasureThinLayer(hit, direction, out pathThickness);
+            }
+            HitOutcome outcome = stops ? HitOutcome.Stopped : HitOutcome.Penetrated;
+            BulletHit?.Invoke(new BulletHit(hit, hitbox, direction, b, outcome, powerBefore, penetration, 1f,
+                GrazingAngle(direction, hit.normal), pathThickness, rangeFactor, config.ComputeDamage(b.data, powerBefore, rangeFactor)));
+            return outcome;
+        }
+
+        bool AlreadyHit(int index, int count, BodyHitbox hitbox)
+        {
+            for (int i = index * MaxBodyHits, end = i + count; i < end; i++)
+                if (ReferenceEquals(_bodyHits[i], hitbox)) return true;
+            return false;
         }
 
         /// <summary>

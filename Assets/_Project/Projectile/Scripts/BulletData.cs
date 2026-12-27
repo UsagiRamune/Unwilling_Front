@@ -42,12 +42,15 @@ namespace UnwillingFront.Projectiles
         [Min(0)] public int tracerEvery = 5;
 
         /// <summary>แรงทะลุที่ระยะนี้ ก่อนหักที่เสียไปกับของที่ทะลุมาแล้ว</summary>
-        public float PenetrationAt(float distance)
+        public float PenetrationAt(float distance) => penetration * RangeFactor(distance);
+
+        /// <summary>ผลของระยะ 1 = เต็ม ลดลงถึง penetrationFarFactor ใช้ทั้งกับแรงทะลุและดาเมจ</summary>
+        public float RangeFactor(float distance)
         {
             float t = penetrationMinRange > penetrationFullRange
                 ? Mathf.InverseLerp(penetrationFullRange, penetrationMinRange, distance)
                 : distance > penetrationFullRange ? 1f : 0f;
-            return penetration * Mathf.Lerp(1f, penetrationFarFactor, t);
+            return Mathf.Lerp(1f, penetrationFarFactor, t);
         }
 
         public bool IsTracerShot(int shotIndex) => tracerEvery > 0 && shotIndex % tracerEvery == 0;

@@ -16,6 +16,8 @@ namespace UnwillingFront.Projectiles
         public readonly GameObject shooter;
         public readonly float powerAtImpact;  // 0..1 ก่อนโดนชิ้นนี้
         public readonly float powerRemaining; // 0..1 หลังโดนชิ้นนี้ (0 = หยุด)
+        public readonly float rangeFactor;    // ผลของระยะ 0..1 (BulletData.RangeFactor)
+        public readonly float damage;         // ดาเมจสุดท้ายของการโดนครั้งนี้ (ProjectileConfig.ComputeDamage)
         public readonly float penetration;    // แรงทะลุจริงตอนโดน คิดระยะทางแล้ว
         public readonly float coverStrength;  // 0..1 ความแข็งแรงของช่องที่โดนหลังนัดนี้ (1 ถ้าไม่ใช่ของที่สึกได้)
         public readonly float angle;          // องศาระหว่างวิถีกับผิว (90 = ตั้งฉาก)
@@ -30,7 +32,7 @@ namespace UnwillingFront.Projectiles
 
         public BulletHit(in RaycastHit hit, BodyHitbox hitbox, Vector3 direction, in Bullet source,
             HitOutcome outcome, float powerAtImpact, float penetration, float coverStrength,
-            float angle, float pathThickness)
+            float angle, float pathThickness, float rangeFactor, float damage)
         {
             collider = hit.collider;
             this.hitbox = hitbox;
@@ -44,6 +46,8 @@ namespace UnwillingFront.Projectiles
             this.penetration = penetration;
             this.coverStrength = coverStrength;
             this.angle = angle;
+            this.rangeFactor = rangeFactor;
+            this.damage = damage;
             this.pathThickness = pathThickness;
             exitPoint = hit.point + direction * pathThickness;
             ricochets = source.ricochets;
