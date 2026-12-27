@@ -3,7 +3,8 @@
     "rootNamespace": "UnwillingFront.Projectiles.EditorTools",
     "references": [
         "UnwillingFront.Projectile",
-        "UnwillingFront.Projectile.Sandbox"
+        "UnwillingFront.Projectile.Sandbox",
+        "UnwillingFront.Destruction"
     ],
     "includePlatforms": [
         "Editor"

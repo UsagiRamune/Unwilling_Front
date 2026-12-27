@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnwillingFront.Destruction;
 using UnwillingFront.Projectiles;
-using UnwillingFront.Projectiles.Sandbox;
 using Random = System.Random;
 
 namespace UnwillingFront.Prototype.Phase0
@@ -20,6 +20,7 @@ namespace UnwillingFront.Prototype.Phase0
 
         [SerializeField] Phase0Config config;
         [SerializeField] ProjectileSystem projectiles;
+        [SerializeField] DestructionSystem destruction;
         [SerializeField] Phase0Bot botPrefab;
         [SerializeField] Material[] teamMaterials = new Material[2];
         [SerializeField] Phase0Metrics metrics;
@@ -68,7 +69,7 @@ namespace UnwillingFront.Prototype.Phase0
             _round = Mathf.Clamp(round, 0, config.roundBots.Length - 1);
             projectiles.ErosionEnabled = erosion;
             projectiles.Clear();
-            foreach (ErodedWallView wall in FindObjectsByType<ErodedWallView>()) wall.ResetWall();
+            destruction.RepairAll();
             _random = new Random(config.seed);
             _root = new GameObject("Bots");
             BotsAtStart = config.roundBots[_round];
@@ -214,7 +215,7 @@ namespace UnwillingFront.Prototype.Phase0
             float distance = toTarget.magnitude;
             Vector3 direction = toTarget / distance;
             eye += direction * 0.4f; // ออกจาก collider ของตัวเองก่อน
-            if (!Physics.Raycast(eye, direction, out RaycastHit hit, distance, projectiles.Config.hitMask, QueryTriggerInteraction.Ignore)) return true;
+            if (destruction.CanSee(eye, bot.target.position + Vector3.up * config.aimHeight, out RaycastHit hit)) return true;
             // เห็นศัตรูตัวไหนก็ยิงได้ พวกเดียวกันขวางให้ขยับต่อ
             return hit.collider.TryGetComponent(out BodyHitbox body) && _byBody.TryGetValue(body.owner, out Phase0Bot seen) && seen.team != bot.team;
         }

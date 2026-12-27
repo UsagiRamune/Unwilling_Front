@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e4ab781be05d8c4682cd87a8b200eeb, type: 3}
+  m_Name: DestructionConfig
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructionConfig
+  breakFraction: 0.4
+  stumpHeight: 1
+  maxHolesPerSight: 8
+  maxDebris: 100
+  debrisLifetime: 8
+  pieceSize: 0.7
+  pushSpeed: 2.5
+  spinSpeed: 220
+  testExplosionRadius: 2

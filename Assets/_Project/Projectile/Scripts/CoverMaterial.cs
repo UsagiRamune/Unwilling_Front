@@ -5,16 +5,16 @@ namespace UnwillingFront.Projectiles
 {
     /// <summary>
     /// ติดบน collider ของฉากเพื่อบอกว่ากระสุนทะลุได้แค่ไหน
-    /// ถ้าเปิด erodible ผิวจะแบ่งเป็นช่อง แต่ละช่องสึกแยกกัน สึกหมดแล้วกระสุนลอดผ่านได้
-    /// (ทดลอง: เปลี่ยนเฉพาะผลกับกระสุน collider ยังเต็มแผ่น คนเดินและเส้นมองเห็นของ AI ยังโดนบัง)
+    /// แผ่นที่ติด DestructiblePanel ด้วยจะแบ่งผิวเป็นช่อง แต่ละช่องสึกแยกกัน สึกหมดแล้วเป็นรูที่กระสุนลอดได้
+    /// collider ยังเต็มแผ่น คนมุดผ่านรูไม่ได้ ส่วนการมองให้ถาม DestructionSystem.CanSee
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Collider))]
     public sealed class CoverMaterial : MonoBehaviour
     {
         public CoverType type = CoverType.Concrete;
-        [Tooltip("ยิงซ้ำที่เดิมจนทะลุได้ ใช้ได้กับ BoxCollider เท่านั้น")]
-        public bool erodible;
+        /// <summary>สึกจนเป็นรูได้ไหม DestructiblePanel เป็นคนเปิด/ปิด ใช้ได้กับ BoxCollider เท่านั้น</summary>
+        [NonSerialized] public bool erodible;
 
         BoxCollider _box;
         float[] _strength; // 1 = เต็ม 0 = เป็นรู, null = ยังไม่เคยโดน (ไม่เสียหน่วยความจำ)
@@ -27,6 +27,10 @@ namespace UnwillingFront.Projectiles
         public BoxCollider Box => _box;
         /// <summary>ความหนาของแผ่น (ม.) ใช้ได้หลังโดนยิงครั้งแรก</summary>
         public float Thickness { get; private set; }
+
+        public int HoleCount { get; private set; }
+
+        public bool IsHole(Vector3 worldPoint) => HoleCount > 0 && _strength[CellIndex(worldPoint)] <= 0f;
 
         public float GetStrength(int column, int row) => _strength == null ? 1f : _strength[row * Columns + column];
 
@@ -41,10 +45,16 @@ namespace UnwillingFront.Projectiles
             int index = CellIndex(worldPoint);
             float before = _strength[index];
             _strength[index] = Mathf.Max(0f, before - absorbed / (toughnessPerMeter * Thickness));
-            return before > 0f && _strength[index] <= 0f;
+            if (before <= 0f || _strength[index] > 0f) return false;
+            HoleCount++;
+            return true;
         }
 
-        public void ResetErosion() => _strength = null;
+        public void ResetErosion()
+        {
+            _strength = null;
+            HoleCount = 0;
+        }
 
         bool CreateGrid(float cellSize)
         {

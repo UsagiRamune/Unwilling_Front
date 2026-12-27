@@ -3,7 +3,7 @@
     "rootNamespace": "UnwillingFront.Prototype.Phase0",
     "references": [
         "UnwillingFront.Projectile",
-        "UnwillingFront.Projectile.Sandbox",
+        "UnwillingFront.Destruction",
         "Unity.InputSystem",
         "UnityEngine.UI"
     ],

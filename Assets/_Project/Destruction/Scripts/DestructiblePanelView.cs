@@ -1,17 +1,16 @@
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using UnwillingFront.Projectiles;
 
-namespace UnwillingFront.Projectiles.Sandbox
+namespace UnwillingFront.Destruction
 {
-    /// <summary>ตัวทดลอง: เจาะรูใน mesh ของกำแพงกล่องตามช่องที่พัง สร้าง mesh ใหม่เฉพาะตอนมีรูเพิ่ม</summary>
-    [RequireComponent(typeof(CoverMaterial), typeof(MeshFilter))]
+    /// <summary>ภาพของแผ่นที่พังได้: เจาะรูตามช่องที่พัง หรือเหลือแค่ตอ สร้าง mesh ใหม่เฉพาะตอนสถานะเปลี่ยน</summary>
+    [RequireComponent(typeof(DestructiblePanel), typeof(MeshFilter))]
     [NoAutoStaticsCleanup] // บัฟเฟอร์ชั่วคราว ล้างทุกครั้งก่อนใช้
-    public sealed class ErodedWallView : MonoBehaviour
+    public sealed class DestructiblePanelView : MonoBehaviour
     {
-        [SerializeField] ProjectileSystem system;
-
+        DestructiblePanel _panel;
         CoverMaterial _cover;
         MeshFilter _filter;
         Mesh _original, _mesh;
@@ -24,36 +23,54 @@ namespace UnwillingFront.Projectiles.Sandbox
 
         void Awake()
         {
+            _panel = GetComponent<DestructiblePanel>();
             _cover = GetComponent<CoverMaterial>();
             _filter = GetComponent<MeshFilter>();
             _original = _filter.sharedMesh;
         }
 
-        void OnEnable() => system.CoverBreached += OnBreached;
-        void OnDisable() => system.CoverBreached -= OnBreached;
+        void OnEnable() => _panel.Changed += Refresh;
+        void OnDisable() => _panel.Changed -= Refresh;
         void OnDestroy() { if (_mesh != null) Destroy(_mesh); }
 
-        void Update()
+        void Refresh()
         {
-            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame) ResetWall();
-        }
-
-        public void ResetWall()
-        {
-            _cover.ResetErosion();
-            _filter.sharedMesh = _original;
-        }
-
-        void OnBreached(in CoverBreach breach)
-        {
-            if (breach.cover == _cover) Rebuild();
-        }
-
-        void Rebuild()
-        {
+            if (!_panel.Broken && _cover.HoleCount == 0)
+            {
+                _filter.sharedMesh = _original;
+                return;
+            }
             _vertices.Clear();
             _normals.Clear();
             _triangles.Clear();
+            if (_panel.Broken) AddStump();
+            else AddCells();
+
+            if (_mesh == null)
+            {
+                _mesh = new Mesh { name = "DestructiblePanel" };
+                _mesh.MarkDynamic();
+            }
+            _mesh.Clear();
+            _mesh.SetVertices(_vertices);
+            _mesh.SetNormals(_normals);
+            _mesh.SetTriangles(_triangles, 0);
+            _filter.sharedMesh = _mesh;
+        }
+
+        void AddStump()
+        {
+            Vector3 center = _panel.Box.center, half = _panel.Box.size * 0.5f;
+            for (int axis = 0; axis < 3; axis++)
+            {
+                Vector3 n = Axis(axis) * half[axis], u = Axis((axis + 1) % 3) * half[(axis + 1) % 3], v = Axis((axis + 2) % 3) * half[(axis + 2) % 3];
+                Quad(center, n, u, v);
+                Quad(center, -n, v, u);
+            }
+        }
+
+        void AddCells()
+        {
             Vector3 size = _cover.Box.size;
             Vector3 halfU = Axis(_cover.AxisU) * (size[_cover.AxisU] * 0.5f / _cover.Columns);
             Vector3 halfV = Axis(_cover.AxisV) * (size[_cover.AxisV] * 0.5f / _cover.Rows);
@@ -74,17 +91,6 @@ namespace UnwillingFront.Projectiles.Sandbox
                     if (!Solid(column, row - 1)) Quad(center, -halfV, halfU, halfT);
                 }
             }
-
-            if (_mesh == null)
-            {
-                _mesh = new Mesh { name = "ErodedWall" };
-                _mesh.MarkDynamic();
-            }
-            _mesh.Clear();
-            _mesh.SetVertices(_vertices);
-            _mesh.SetNormals(_normals);
-            _mesh.SetTriangles(_triangles, 0);
-            _filter.sharedMesh = _mesh;
         }
 
         bool Solid(int column, int row) =>

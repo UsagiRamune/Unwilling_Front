@@ -398,6 +398,7 @@ GameObject:
   - component: {fileID: 112520113}
   - component: {fileID: 112520112}
   - component: {fileID: 112520111}
+  - component: {fileID: 112520117}
   m_Layer: 0
   m_Name: Wall_Metal_15mm
   m_TagString: Untagged
@@ -417,7 +418,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
 --- !u!114 &112520112
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -431,7 +431,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 2
-  erodible: 1
 --- !u!23 &112520113
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -525,6 +524,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &112520117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 112520110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1 &142304247
 GameObject:
   m_ObjectHideFlags: 0
@@ -539,6 +550,7 @@ GameObject:
   - component: {fileID: 142304250}
   - component: {fileID: 142304249}
   - component: {fileID: 142304248}
+  - component: {fileID: 142304254}
   m_Layer: 0
   m_Name: Wall_Metal_3mm
   m_TagString: Untagged
@@ -558,7 +570,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
 --- !u!114 &142304249
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -572,7 +583,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 2
-  erodible: 1
 --- !u!23 &142304250
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -666,6 +676,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &142304254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 142304247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1001 &202995220
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -983,6 +1005,7 @@ RectTransform:
   - {fileID: 2010327676}
   - {fileID: 555487159}
   - {fileID: 1982138317}
+  - {fileID: 609189816}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1061,6 +1084,7 @@ GameObject:
   - component: {fileID: 464849333}
   - component: {fileID: 464849332}
   - component: {fileID: 464849337}
+  - component: {fileID: 464849338}
   m_Layer: 0
   m_Name: Wall_Glass
   m_TagString: Untagged
@@ -1081,7 +1105,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 0
-  erodible: 1
 --- !u!23 &464849333
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1187,7 +1210,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
+--- !u!114 &464849338
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 464849331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1001 &464982942
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1516,6 +1550,7 @@ GameObject:
   - component: {fileID: 563749303}
   - component: {fileID: 563749302}
   - component: {fileID: 563749307}
+  - component: {fileID: 563749308}
   m_Layer: 0
   m_Name: Wall_SheetMetal
   m_TagString: Untagged
@@ -1536,7 +1571,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 2
-  erodible: 1
 --- !u!23 &563749303
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1642,7 +1676,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
+--- !u!114 &563749308
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 563749301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1 &577945549
 GameObject:
   m_ObjectHideFlags: 0
@@ -1747,6 +1792,102 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &609189812
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 609189816}
+  - component: {fileID: 609189815}
+  - component: {fileID: 609189813}
+  - component: {fileID: 609189814}
+  m_Layer: 0
+  m_Name: DestructionLabel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &609189813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 609189812}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 26
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 40
+    m_Alignment: 6
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1.15
+  m_Text: 
+--- !u!114 &609189814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 609189812}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
+--- !u!222 &609189815
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 609189812}
+  m_CullTransparentMesh: 1
+--- !u!224 &609189816
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 609189812}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 324795202}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 12, y: 12}
+  m_SizeDelta: {x: 1100, y: 220}
+  m_Pivot: {x: 0, y: 0}
 --- !u!1001 &634887734
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2301,6 +2442,7 @@ GameObject:
   - component: {fileID: 794113179}
   - component: {fileID: 794113178}
   - component: {fileID: 794113177}
+  - component: {fileID: 794113183}
   m_Layer: 0
   m_Name: Wall_Concrete_8cm
   m_TagString: Untagged
@@ -2320,7 +2462,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
 --- !u!114 &794113178
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2334,7 +2475,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 3
-  erodible: 1
 --- !u!23 &794113179
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2428,6 +2568,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &794113183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 794113176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1 &855138278
 GameObject:
   m_ObjectHideFlags: 0
@@ -2442,6 +2594,7 @@ GameObject:
   - component: {fileID: 855138281}
   - component: {fileID: 855138280}
   - component: {fileID: 855138279}
+  - component: {fileID: 855138285}
   m_Layer: 0
   m_Name: Wall_Concrete_4cm
   m_TagString: Untagged
@@ -2461,7 +2614,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
 --- !u!114 &855138280
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2475,7 +2627,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 3
-  erodible: 1
 --- !u!23 &855138281
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2569,6 +2720,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &855138285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 855138278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1001 &914672861
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2640,6 +2803,7 @@ GameObject:
   - component: {fileID: 916003270}
   - component: {fileID: 916003269}
   - component: {fileID: 916003268}
+  - component: {fileID: 916003274}
   m_Layer: 0
   m_Name: Wall_Metal_6mm
   m_TagString: Untagged
@@ -2659,7 +2823,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
 --- !u!114 &916003269
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2673,7 +2836,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 2
-  erodible: 1
 --- !u!23 &916003270
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2767,6 +2929,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &916003274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 916003267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1 &969986373
 GameObject:
   m_ObjectHideFlags: 0
@@ -3169,7 +3343,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 4
-  erodible: 0
 --- !u!23 &1138537800
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3650,6 +3823,7 @@ GameObject:
   - component: {fileID: 1314795525}
   - component: {fileID: 1314795524}
   - component: {fileID: 1314795523}
+  - component: {fileID: 1314795529}
   m_Layer: 0
   m_Name: Wall_Concrete_15cm
   m_TagString: Untagged
@@ -3669,7 +3843,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
 --- !u!114 &1314795524
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3683,7 +3856,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 3
-  erodible: 1
 --- !u!23 &1314795525
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3777,6 +3949,248 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1314795529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1314795522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
+--- !u!1 &1402999995
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1402999998}
+  - component: {fileID: 1402999997}
+  - component: {fileID: 1402999996}
+  m_Layer: 0
+  m_Name: Label_NotDestructible
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!102 &1402999996
+TextMesh:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1402999995}
+  m_Text: Not destructible
+  m_OffsetZ: 0
+  m_CharacterSize: 0.03
+  m_LineSpacing: 1
+  m_Anchor: 7
+  m_Alignment: 0
+  m_TabSize: 4
+  m_FontSize: 64
+  m_FontStyle: 0
+  m_RichText: 1
+  m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Color:
+    serializedVersion: 2
+    rgba: 4278190080
+--- !u!23 &1402999997
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1402999995}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 10100, guid: 0000000000000000e000000000000000, type: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!4 &1402999998
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1402999995}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -26, y: 2.6, z: 15}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1443727083
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1443727088}
+  - component: {fileID: 1443727087}
+  - component: {fileID: 1443727086}
+  - component: {fileID: 1443727085}
+  - component: {fileID: 1443727084}
+  m_Layer: 0
+  m_Name: Wall_NotDestructible
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1443727084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1443727083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46dc84679b379a84aa1167a9204a31db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
+  type: 3
+--- !u!23 &1443727085
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1443727083}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: b7c633e1af2ae5747b9bcd2e040fb051, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1443727086
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1443727083}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &1443727087
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1443727083}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1443727088
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1443727083}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -26, y: 1.25, z: 15}
+  m_LocalScale: {x: 2.2, y: 2.5, z: 0.15}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1459538350
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3848,6 +4262,7 @@ GameObject:
   - component: {fileID: 1466065431}
   - component: {fileID: 1466065430}
   - component: {fileID: 1466065429}
+  - component: {fileID: 1466065435}
   m_Layer: 0
   m_Name: Wall_SheetMetal_500m
   m_TagString: Untagged
@@ -3867,7 +4282,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
 --- !u!114 &1466065430
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3881,7 +4295,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 2
-  erodible: 1
 --- !u!23 &1466065431
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3975,6 +4388,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1466065435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1466065428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1001 &1475413185
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4173,6 +4598,7 @@ GameObject:
   - component: {fileID: 1587084265}
   - component: {fileID: 1587084264}
   - component: {fileID: 1587084263}
+  - component: {fileID: 1587084269}
   m_Layer: 0
   m_Name: Wall_Wood_40cm
   m_TagString: Untagged
@@ -4192,7 +4618,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
 --- !u!114 &1587084264
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4206,7 +4631,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 1
-  erodible: 1
 --- !u!23 &1587084265
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -4300,6 +4724,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1587084269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1587084262}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1 &1602897612
 GameObject:
   m_ObjectHideFlags: 0
@@ -4475,6 +4911,7 @@ GameObject:
   - component: {fileID: 1679255002}
   - component: {fileID: 1679255001}
   - component: {fileID: 1679255000}
+  - component: {fileID: 1679255006}
   m_Layer: 0
   m_Name: Wall_Wood_15cm
   m_TagString: Untagged
@@ -4494,7 +4931,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
 --- !u!114 &1679255001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4508,7 +4944,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 1
-  erodible: 1
 --- !u!23 &1679255002
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -4602,6 +5037,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1679255006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1679254999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1 &1744084822
 GameObject:
   m_ObjectHideFlags: 0
@@ -4616,6 +5063,7 @@ GameObject:
   - component: {fileID: 1744084824}
   - component: {fileID: 1744084823}
   - component: {fileID: 1744084828}
+  - component: {fileID: 1744084829}
   m_Layer: 0
   m_Name: Wall_ThinWood
   m_TagString: Untagged
@@ -4636,7 +5084,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 5
-  erodible: 1
 --- !u!23 &1744084824
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -4742,7 +5189,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
+--- !u!114 &1744084829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1744084822}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1 &1757103693
 GameObject:
   m_ObjectHideFlags: 0
@@ -5169,6 +5627,112 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1952799538
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1952799543}
+  - component: {fileID: 1952799542}
+  - component: {fileID: 1952799541}
+  - component: {fileID: 1952799540}
+  - component: {fileID: 1952799539}
+  m_Layer: 0
+  m_Name: DestructionSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1952799539
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1952799538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f72a5f34ce90a0745bb2f92a1357cd34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction.Sandbox::UnwillingFront.Destruction.Sandbox.DestructionTester
+  system: {fileID: 1952799542}
+  debris: {fileID: 1952799541}
+  benchmark: {fileID: 1952799540}
+  view: {fileID: 1227658488}
+  label: {fileID: 609189813}
+--- !u!114 &1952799540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1952799538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a72970b85be48c84cb9326a2fd760c1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction.Sandbox::UnwillingFront.Destruction.Sandbox.DestructionBenchmark
+  projectiles: {fileID: 1973311173}
+  system: {fileID: 1952799542}
+  debris: {fileID: 1952799541}
+  bullet: {fileID: 11400000, guid: 97a0e5af7a4080d489a7c65a06c5f642, type: 2}
+  template: {fileID: 1679255006}
+  origin: {x: -1000, y: 0, z: -1500}
+  panels: 200
+  columns: 20
+  spacing: 6
+  roundsPerMinute: 1400
+  seconds: 30
+  warmupFrames: 60
+  spreadWidth: 0.55
+  seed: 12345
+--- !u!114 &1952799541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1952799538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2c49e01322de2c4d8fda5ef5fd3028f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DebrisPool
+  system: {fileID: 1952799542}
+  cube: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1952799542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1952799538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75eb744dd3351b74087a24cb726ddd0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructionSystem
+  config: {fileID: 11400000, guid: af719fdf32c42154ca89e826b3de6fd5, type: 2}
+  projectiles: {fileID: 1973311173}
+--- !u!4 &1952799543
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1952799538}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1958772068
 GameObject:
   m_ObjectHideFlags: 0
@@ -5183,6 +5747,7 @@ GameObject:
   - component: {fileID: 1958772071}
   - component: {fileID: 1958772070}
   - component: {fileID: 1958772069}
+  - component: {fileID: 1958772075}
   m_Layer: 0
   m_Name: Wall_SheetMetal_300m
   m_TagString: Untagged
@@ -5202,7 +5767,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
 --- !u!114 &1958772070
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5216,7 +5780,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 2
-  erodible: 1
 --- !u!23 &1958772071
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -5310,6 +5873,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1958772075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958772068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1 &1973311171
 GameObject:
   m_ObjectHideFlags: 0
@@ -5554,6 +6129,7 @@ GameObject:
   - component: {fileID: 2020618333}
   - component: {fileID: 2020618332}
   - component: {fileID: 2020618337}
+  - component: {fileID: 2020618338}
   m_Layer: 0
   m_Name: Wall_Concrete
   m_TagString: Untagged
@@ -5574,7 +6150,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 3
-  erodible: 1
 --- !u!23 &2020618333
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -5680,7 +6255,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
+--- !u!114 &2020618338
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2020618331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1 &2040074937
 GameObject:
   m_ObjectHideFlags: 0
@@ -5799,6 +6385,7 @@ GameObject:
   - component: {fileID: 2103017868}
   - component: {fileID: 2103017867}
   - component: {fileID: 2103017866}
+  - component: {fileID: 2103017872}
   m_Layer: 0
   m_Name: Wall_Wood_30cm
   m_TagString: Untagged
@@ -5818,7 +6405,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76809f5850073344b99609263fd850dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ErodedWallView
-  system: {fileID: 1973311173}
 --- !u!114 &2103017867
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5832,7 +6418,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnwillingFront.Projectile::UnwillingFront.Projectiles.CoverMaterial
   type: 1
-  erodible: 1
 --- !u!23 &2103017868
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -5926,6 +6511,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2103017872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2103017865}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8b45f4a4b57f44a9ac57c579620b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnwillingFront.Destruction::UnwillingFront.Destruction.DestructiblePanel
 --- !u!1 &2110387779
 GameObject:
   m_ObjectHideFlags: 0
@@ -6149,3 +6746,6 @@ SceneRoots:
   - {fileID: 1587084268}
   - {fileID: 17833996}
   - {fileID: 1475413185}
+  - {fileID: 1952799543}
+  - {fileID: 1443727088}
+  - {fileID: 1402999998}

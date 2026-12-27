@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
+using UnwillingFront.Destruction;
 using UnwillingFront.Projectiles.Sandbox;
 using Object = UnityEngine.Object;
 
@@ -56,7 +57,7 @@ namespace UnwillingFront.Projectiles.EditorTools
             {
                 system.BulletHit -= checks.OnHit;
                 system.CoverBreached -= checks.OnBreach;
-                foreach (ErodedWallView wall in Object.FindObjectsByType<ErodedWallView>()) wall.ResetWall();
+                DestructionSystem.Instance.RepairAll();
                 system.Clear();
                 system.enabled = true;
                 system.ErosionEnabled = erosion;

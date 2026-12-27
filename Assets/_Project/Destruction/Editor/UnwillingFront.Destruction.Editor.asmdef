@@ -1,0 +1,12 @@
+{
+    "name": "UnwillingFront.Destruction.Editor",
+    "rootNamespace": "UnwillingFront.Destruction.EditorTools",
+    "references": [
+        "UnwillingFront.Projectile",
+        "UnwillingFront.Destruction"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}
