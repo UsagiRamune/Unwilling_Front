@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc853b9e096206145acac8b030b263ec, type: 3}
+  m_Name: ProjectileSandboxConfig
+  m_EditorClassIdentifier: UnwillingFront.Projectile.Sandbox::UnwillingFront.Projectiles.Sandbox.ProjectileSandboxConfig
+  bullets:
+  - {fileID: 11400000, guid: 97a0e5af7a4080d489a7c65a06c5f642, type: 2}
+  - {fileID: 11400000, guid: 3c9c4599dcafe5b42af1712b2decc4e0, type: 2}
+  - {fileID: 11400000, guid: 74b72ddcd6f3d5641b09d8ffe7cee928, type: 2}
+  roundsPerMinute: 700
+  lookSensitivity: 0.08
+  moveSpeed: 8
+  normalFov: 60
+  zoomFov: 8
+  slowMotionScale: 0.1
+  hudInterval: 0.25
+  benchmarkCounts: 00000000f4010000e8030000d0070000i
+  benchmarkDummies: 216
+  benchmarkColumns: 18
+  benchmarkSpacing: 12
+  benchmarkOrigin: {x: 2000, y: 0, z: 0}
+  benchmarkMuzzleHeight: 1.4
+  benchmarkMuzzleForward: 0.8
+  benchmarkMaxPitch: 6
+  benchmarkWarmupFrames: 60
+  benchmarkFrames: 300
+  benchmarkSeed: 12345

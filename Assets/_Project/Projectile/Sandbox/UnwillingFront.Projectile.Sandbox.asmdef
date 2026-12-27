@@ -1,0 +1,10 @@
+{
+    "name": "UnwillingFront.Projectile.Sandbox",
+    "rootNamespace": "UnwillingFront.Projectiles.Sandbox",
+    "references": [
+        "UnwillingFront.Projectile",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "autoReferenced": true
+}
