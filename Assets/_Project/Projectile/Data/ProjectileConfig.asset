@@ -19,36 +19,41 @@ MonoBehaviour:
     m_Bits: 4294967295
   maxHitsPerStep: 4
   penetrationSkin: 0.002
-  defaultCover: 2
+  minExitPower: 0.03
+  maxPenetrationDepth: 3
+  defaultCover: 3
   coverRules:
-  - coverClass: 0
-    stopsAll: 0
-    penetrationCost: 10
-    speedKept: 0.95
-    ricochetMaxAngle: 0
-    ricochetChance: 0
-    wearToBreach: 100
-  - coverClass: 1
-    stopsAll: 0
-    penetrationCost: 45
-    speedKept: 0.6
-    ricochetMaxAngle: 15
-    ricochetChance: 0.5
-    wearToBreach: 400
-  - coverClass: 2
-    stopsAll: 1
-    penetrationCost: 0
-    speedKept: 1
-    ricochetMaxAngle: 20
-    ricochetChance: 0.5
-    wearToBreach: 2400
+  - type: 0
+    resistancePerCm: 0.5
+    ricochetAngle: 0
+    roughness: 0
+  - type: 1
+    resistancePerCm: 0.4
+    ricochetAngle: 0
+    roughness: 0
+  - type: 2
+    resistancePerCm: 50
+    ricochetAngle: 25
+    roughness: 1
+  - type: 3
+    resistancePerCm: 8
+    ricochetAngle: 15
+    roughness: 5
+  - type: 4
+    resistancePerCm: 3
+    ricochetAngle: 3
+    roughness: 15
+  roughnessScale: 0.15
+  exitDeflection: 10
   maxRicochets: 2
-  ricochetSpeedKept: 0.55
-  ricochetPowerKept: 0.5
-  ricochetSpread: 5
-  ricochetSeed: 1
+  ricochetKeptShallow: 0.85
+  ricochetKeptSteep: 0.4
+  ricochetRestitution: 0.6
+  ricochetScatter: 0.6
+  ricochetWeakBonus: 0.5
   erosionEnabled: 1
   erosionCellSize: 0.25
+  erosionToughness: 10
   nearMissRadius: 2
   nearMissCellSize: 16
   tracerLength: 12

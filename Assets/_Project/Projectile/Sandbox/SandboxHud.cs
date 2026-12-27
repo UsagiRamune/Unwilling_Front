@@ -89,9 +89,11 @@ namespace UnwillingFront.Projectiles.Sandbox
             _text.Append(title).Append(": ").Append(hit.collider != null ? hit.collider.name : "-");
             if (hit.Part != BodyPart.None)
                 _text.Append(" [").Append(hit.Part).AppendFormat("] ดาเมจ {0:0.0}", hit.bullet.damage * hit.powerAtImpact);
-            _text.AppendFormat("   {0:0.0} ม.  {1:0.000} วิ  ตก {2:0.00} ม.  พลัง {3:0}% > {4:0}%",
-                hit.distance, hit.flightTime, drop, hit.powerAtImpact * 100f, hit.powerRemaining * 100f);
-            _text.AppendFormat("  แรงทะลุ {0:0}", hit.penetration);
+            _text.AppendFormat("   {0:0.0} ม.  {1:0.000} วิ", hit.distance, hit.flightTime);
+            if (hit.ricochets == 0) _text.AppendFormat("  ตก {0:0.00} ม.", drop); // แฉลบแล้วสูตรนี้ใช้ไม่ได้
+            _text.AppendFormat("  พลัง {0:0}% > {1:0}%  แรงทะลุ {2:0}  มุม {3:0} องศา",
+                hit.powerAtImpact * 100f, hit.powerRemaining * 100f, hit.penetration, hit.angle);
+            if (hit.outcome == HitOutcome.Penetrated) _text.AppendFormat("  เจาะ {0:0.0} ซม.", hit.pathThickness * 100f);
             if (hit.coverStrength < 1f) _text.AppendFormat("  ผนังช่องนี้เหลือ {0:0}%", hit.coverStrength * 100f);
             _text.AppendLine();
         }

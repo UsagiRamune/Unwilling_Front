@@ -12,7 +12,7 @@ namespace UnwillingFront.Projectiles
     [RequireComponent(typeof(Collider))]
     public sealed class CoverMaterial : MonoBehaviour
     {
-        public CoverClass coverClass = CoverClass.Solid;
+        public CoverType type = CoverType.Concrete;
         [Tooltip("ยิงซ้ำที่เดิมจนทะลุได้ ใช้ได้กับ BoxCollider เท่านั้น")]
         public bool erodible;
 
@@ -25,19 +25,22 @@ namespace UnwillingFront.Projectiles
         public int AxisV { get; private set; }
         public int AxisThickness { get; private set; }
         public BoxCollider Box => _box;
+        /// <summary>ความหนาของแผ่น (ม.) ใช้ได้หลังโดนยิงครั้งแรก</summary>
+        public float Thickness { get; private set; }
 
         public float GetStrength(int column, int row) => _strength == null ? 1f : _strength[row * Columns + column];
 
         public float GetStrength(Vector3 worldPoint) => _strength == null ? 1f : _strength[CellIndex(worldPoint)];
 
-        /// <param name="wear">สัดส่วนที่สึก 1 = หมดช่อง</param>
+        /// <param name="absorbed">แรงทะลุที่ผิวรับไว้</param>
+        /// <param name="toughnessPerMeter">แรงรวมที่ช่องหนึ่งรับได้ ต่อความหนา 1 ม.</param>
         /// <returns>true เมื่อช่องนี้เพิ่งเป็นรู</returns>
-        internal bool Erode(Vector3 worldPoint, float wear, float cellSize)
+        internal bool Erode(Vector3 worldPoint, float absorbed, float toughnessPerMeter, float cellSize)
         {
             if (_strength == null && !CreateGrid(cellSize)) return false;
             int index = CellIndex(worldPoint);
             float before = _strength[index];
-            _strength[index] = Mathf.Max(0f, before - wear);
+            _strength[index] = Mathf.Max(0f, before - absorbed / (toughnessPerMeter * Thickness));
             return before > 0f && _strength[index] <= 0f;
         }
 
@@ -55,6 +58,7 @@ namespace UnwillingFront.Projectiles
             AxisThickness = 0;
             for (int axis = 1; axis < 3; axis++)
                 if (Mathf.Abs(size[axis]) < Mathf.Abs(size[AxisThickness])) AxisThickness = axis;
+            Thickness = Mathf.Max(0.0001f, Mathf.Abs(size[AxisThickness]));
             AxisU = (AxisThickness + 1) % 3;
             AxisV = (AxisThickness + 2) % 3;
             Columns = Mathf.Max(1, Mathf.RoundToInt(Mathf.Abs(size[AxisU]) / cellSize));

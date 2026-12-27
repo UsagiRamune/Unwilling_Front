@@ -17,7 +17,7 @@ namespace UnwillingFront.Projectiles
         [Tooltip("ขนาดแผลที่ส่งให้ระบบบาดเจ็บ")]
         public WoundSize woundSize = WoundSize.Small;
 
-        [Tooltip("พลังทะลุ เทียบกับ penetrationCost ของที่กำบังใน ProjectileConfig")]
+        [Tooltip("แรงทะลุที่ปากกระบอก หารด้วย resistancePerCm ของวัสดุ = ความหนา (ซม.) ที่เจาะผ่านได้")]
         [Min(0.01f)] public float penetration = 40f;
 
         [Tooltip("ทะลุได้เต็มแรงจนถึงระยะนี้ (ม.) จากนั้นค่อยๆ ลด")]

@@ -47,7 +47,6 @@ namespace UnwillingFront.Projectiles
         int _count;
         bool _stepping;
         bool _clearRequested;
-        System.Random _random;
 
         readonly List<NearMissListener> _listeners = new List<NearMissListener>();
         readonly NearMissGrid _nearMissGrid = new NearMissGrid();
@@ -81,7 +80,6 @@ namespace UnwillingFront.Projectiles
             _bullets = new Bullet[config.maxActiveBullets];
             _count = 0;
             DroppedCount = 0;
-            _random = new System.Random(config.ricochetSeed);
         }
 
         void OnDisable()
@@ -190,7 +188,8 @@ namespace UnwillingFront.Projectiles
                 remaining -= hit.distance;
                 from = hit.point;
 
-                HitOutcome outcome = ResolveHit(ref b, hit, ref direction, out float speedKept);
+                Vector3 incoming = direction;
+                HitOutcome outcome = ResolveHit(ref b, hit, ref direction, out float speedKept, out float pathThickness);
                 if (outcome == HitOutcome.Stopped)
                 {
                     landed = true;
@@ -208,9 +207,12 @@ namespace UnwillingFront.Projectiles
                 }
                 else
                 {
-                    b.velocity *= speedKept;
-                    from += direction * config.penetrationSkin;
-                    b.distance += config.penetrationSkin;
+                    // ข้ามเนื้อวัสดุไปรูออก ใช้ระยะและเวลาของ frame นี้ตามจริง
+                    b.velocity = direction * (b.velocity.magnitude * speedKept);
+                    float through = pathThickness + config.penetrationSkin;
+                    from = hit.point + incoming * through;
+                    Advance(ref b, through, secondsPerMeter);
+                    remaining -= through;
                 }
                 secondsPerMeter /= speedKept;
                 remaining = remaining * speedKept - config.penetrationSkin;
@@ -232,79 +234,139 @@ namespace UnwillingFront.Projectiles
             b.age += meters * secondsPerMeter;
         }
 
-        /// <summary>ตัดสินว่าชิ้นที่โดนทำให้กระสุนหยุด ทะลุ หรือแฉลบ และส่ง event</summary>
-        HitOutcome ResolveHit(ref Bullet b, in RaycastHit hit, ref Vector3 direction, out float speedKept)
+        /// <summary>
+        /// ตัดสินว่าหยุด ทะลุ หรือแฉลบ จากวัสดุ ความหนาตามแนวยิง องศา และแรงที่เหลือ ไม่มีการสุ่ม:
+        /// ยิงเงื่อนไขเดิมเข้าจุดเดิมได้ผลเดิมเสมอ (จำเป็นกับ co-op ด้วย)
+        /// </summary>
+        HitOutcome ResolveHit(ref Bullet b, in RaycastHit hit, ref Vector3 direction, out float speedKept, out float pathThickness)
         {
             speedKept = 1f;
+            pathThickness = 0f;
+            Vector3 incoming = direction;
             float powerBefore = b.power;
             float fullPenetration = b.data.PenetrationAt(b.distance);
             float penetration = fullPenetration * b.power;
+            float angle = GrazingAngle(incoming, hit.normal);
 
             if (hit.collider.TryGetComponent(out BodyHitbox hitbox))
             {
                 b.power = 0f; // รอบนี้ร่างกายหยุดกระสุน (DESIGN_QUESTIONS Q-003)
                 b.hitBody = true;
                 LastStepHits++;
-                BulletHit?.Invoke(new BulletHit(hit, hitbox, direction, b, HitOutcome.Stopped, powerBefore, penetration, 1f));
+                BulletHit?.Invoke(new BulletHit(hit, hitbox, incoming, b, HitOutcome.Stopped, powerBefore, penetration, 1f, angle, 0f));
                 return HitOutcome.Stopped;
             }
 
             hit.collider.TryGetComponent(out CoverMaterial material);
-            CoverRule rule = config.GetRule(material != null ? material.coverClass : config.defaultCover);
-            bool erodes = config.erosionEnabled && material != null && material.erodible && rule.wearToBreach > 0f;
+            CoverRule rule = config.GetRule(material != null ? material.type : config.defaultCover);
+            bool erodes = config.erosionEnabled && material != null && material.erodible;
             float strength = erodes ? material.GetStrength(hit.point) : 1f;
             if (strength <= 0f) return HitOutcome.Penetrated; // ลอดรู ไม่โดนอะไร
 
             LastStepHits++;
-            Vector3 incoming = direction;
+            float resistance = rule.resistancePerCm * 100f; // ต่อเมตร
+            Vector3 surface = SurfaceNormal(hit.point, hit.normal, rule.roughness);
             HitOutcome outcome;
-            bool breached = false;
+            float absorbed;
 
-            if (TryRicochet(b, hit.normal, rule, ref direction))
+            if (TryMeasurePath(hit, incoming, penetration * (1f - config.minExitPower), resistance * strength, out pathThickness))
+            {
+                outcome = HitOutcome.Penetrated;
+                float left = penetration - resistance * strength * pathThickness;
+                float kept = left / penetration;
+                b.power = left / fullPenetration;
+                speedKept = Mathf.Sqrt(kept); // แรงที่เหลือเทียบเป็นพลังงาน
+                absorbed = Mathf.Min(penetration, resistance * pathThickness);
+                direction = Deflect(incoming, hit.normal, surface, 1f - kept);
+            }
+            else if (TryRicochet(b, hit.normal, surface, rule, penetration, ref direction, out float kept))
             {
                 outcome = HitOutcome.Ricocheted;
-                b.power *= config.ricochetPowerKept;
-                speedKept = config.ricochetSpeedKept;
+                b.power *= kept;
+                speedKept = kept;
+                absorbed = penetration * (1f - kept);
             }
             else
             {
-                float cost = rule.penetrationCost * strength;
-                bool stops = rule.stopsAll || penetration <= cost;
-                outcome = stops ? HitOutcome.Stopped : HitOutcome.Penetrated;
-                b.power = stops ? 0f : (penetration - cost) / fullPenetration;
-                if (!stops) speedKept = Mathf.Lerp(1f, rule.speedKept, strength);
-                if (erodes)
-                {
-                    // สึกตามแรงที่ผิวรับจริง: หยุดกระสุน = รับทั้งหมด, ทะลุ = รับเท่าที่ขวางไว้
-                    float absorbed = stops ? penetration : rule.penetrationCost;
-                    breached = material.Erode(hit.point, absorbed / rule.wearToBreach, config.erosionCellSize);
-                    strength = material.GetStrength(hit.point);
-                }
+                outcome = HitOutcome.Stopped;
+                b.power = 0f;
+                absorbed = penetration;
             }
 
-            BulletHit?.Invoke(new BulletHit(hit, null, incoming, b, outcome, powerBefore, penetration, strength));
+            bool breached = false;
+            if (erodes)
+            {
+                breached = material.Erode(hit.point, absorbed, resistance * config.erosionToughness, config.erosionCellSize);
+                strength = material.GetStrength(hit.point);
+            }
+
+            BulletHit?.Invoke(new BulletHit(hit, null, incoming, b, outcome, powerBefore, penetration, strength, angle, pathThickness));
             if (breached) CoverBreached?.Invoke(new CoverBreach(material, hit.point, hit.normal));
             return outcome;
         }
 
-        bool TryRicochet(in Bullet b, Vector3 normal, in CoverRule rule, ref Vector3 direction)
+        /// <summary>
+        /// วัดเนื้อวัสดุตามแนวยิงโดยยิงเส้นย้อนกลับจากจุดไกลสุดที่กระสุนเจาะไหว
+        /// เส้นย้อนไม่เจอผิว = จุดนั้นยังอยู่ในเนื้อ = เจาะไม่ผ่าน
+        /// </summary>
+        bool TryMeasurePath(in RaycastHit hit, Vector3 direction, float penetration, float resistance, out float thickness)
         {
-            if (b.ricochets >= config.maxRicochets || rule.ricochetMaxAngle <= 0f) return false;
-            float intoSurface = -Vector3.Dot(direction, normal);
-            float angle = Mathf.Asin(Mathf.Clamp01(intoSurface)) * Mathf.Rad2Deg;
-            if (angle >= rule.ricochetMaxAngle) return false;
-            if (_random.NextDouble() >= rule.ricochetChance * (1f - angle / rule.ricochetMaxAngle)) return false;
-
-            Vector3 reflected = Vector3.Reflect(direction, normal);
-            Vector3 side = Vector3.Cross(reflected, normal).normalized;
-            float pitch = (float)(_random.NextDouble() * 2.0 - 1.0) * config.ricochetSpread;
-            float yaw = (float)(_random.NextDouble() * 2.0 - 1.0) * config.ricochetSpread;
-            reflected = Quaternion.AngleAxis(yaw, normal) * Quaternion.AngleAxis(pitch, side) * reflected;
-            // ความเพี้ยนต้องไม่กดกระสุนกลับลงผิว
-            float away = Vector3.Dot(reflected, normal);
-            if (away < 0f) reflected -= normal * (2f * away);
-            direction = reflected.normalized;
+            thickness = 0f;
+            if (penetration <= 0f) return false;
+            if (resistance <= 0f) return true;
+            float reach = Mathf.Min(penetration / resistance, config.maxPenetrationDepth);
+            if (reach <= config.penetrationSkin) return false;
+            var back = new Ray(hit.point + direction * reach, -direction);
+            if (!hit.collider.Raycast(back, out RaycastHit exit, reach)) return false;
+            thickness = Mathf.Max(0f, reach - exit.distance);
             return true;
         }
+
+        bool TryRicochet(in Bullet b, Vector3 normal, Vector3 surface, in CoverRule rule, float penetration, ref Vector3 direction, out float kept)
+        {
+            kept = 1f;
+            if (b.ricochets >= config.maxRicochets || rule.ricochetAngle <= 0f) return false;
+
+            // กระสุนยิ่งหมดแรงยิ่งจิกผิวไม่ลง แฉลบได้ที่มุมชันขึ้น
+            float weakness = 1f - Mathf.Clamp01(penetration / b.data.penetration);
+            float critical = rule.ricochetAngle * (1f + config.ricochetWeakBonus * weakness);
+            float angle = GrazingAngle(direction, surface);
+            if (angle >= critical) return false;
+
+            kept = Mathf.Lerp(config.ricochetKeptShallow, config.ricochetKeptSteep, angle / critical);
+            // สะท้อนกับผิวจริง (ออกจากผิวเสมอ) แล้วให้ความขรุขระงัดขึ้นและเบี่ยงข้าง
+            Vector3 lean = surface - normal * Vector3.Dot(surface, normal);
+            float into = Vector3.Dot(direction, normal);
+            direction = (direction - normal * (into * (1f + config.ricochetRestitution))
+                + (lean + normal * lean.magnitude) * config.ricochetScatter).normalized;
+            return true;
+        }
+
+        /// <summary>เบนตามความเอียงของผิวจุดที่เจาะ มากขึ้นตามสัดส่วนแรงที่เสียไป</summary>
+        Vector3 Deflect(Vector3 direction, Vector3 normal, Vector3 surface, float lost)
+        {
+            Vector3 lean = surface - normal * Vector3.Dot(surface, normal);
+            // แนวเฉียงทำให้กระสุนเบนไปทางขนานผิวด้วย
+            Vector3 along = direction - normal * Vector3.Dot(direction, normal);
+            Vector3 push = lean + along * 0.5f;
+            if (push.sqrMagnitude <= 0f) return direction;
+            return (direction + Vector3.ClampMagnitude(push, 1f) * (lost * Mathf.Tan(config.exitDeflection * Mathf.Deg2Rad))).normalized;
+        }
+
+        /// <summary>ผิวเอียงไม่เท่ากันแต่ละจุด เป็นสมบัติของตำแหน่ง ไม่ใช่การสุ่มต่อนัด</summary>
+        Vector3 SurfaceNormal(Vector3 point, Vector3 normal, float roughness)
+        {
+            if (roughness <= 0f) return normal;
+            Vector3 tangent = Vector3.Cross(normal, Mathf.Abs(normal.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
+            Vector3 bitangent = Vector3.Cross(normal, tangent);
+            float u = Vector3.Dot(point, tangent) / config.roughnessScale;
+            float v = Vector3.Dot(point, bitangent) / config.roughnessScale;
+            float a = Mathf.PerlinNoise(u + 37.2f, v + 11.7f) * 2f - 1f;
+            float c = Mathf.PerlinNoise(u - 91.4f, v + 53.9f) * 2f - 1f;
+            return (normal + (tangent * a + bitangent * c) * Mathf.Tan(roughness * Mathf.Deg2Rad)).normalized;
+        }
+
+        static float GrazingAngle(Vector3 direction, Vector3 normal) =>
+            Mathf.Asin(Mathf.Clamp01(-Vector3.Dot(direction, normal))) * Mathf.Rad2Deg;
     }
 }

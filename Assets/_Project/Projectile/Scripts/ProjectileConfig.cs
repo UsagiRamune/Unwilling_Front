@@ -3,30 +3,18 @@ using UnityEngine;
 
 namespace UnwillingFront.Projectiles
 {
-    /// <summary>ประเภทที่กำบังตามตารางในสเปก</summary>
-    public enum CoverClass
-    {
-        Thin,   // ผ้า ใบไม้ กระจก ไม้บาง
-        Medium, // ไม้หนา แผ่นโลหะบาง กำแพงเบา
-        Solid   // คอนกรีต หิน ดินหนา โลหะหนา
-    }
+    public enum CoverType { Glass, Wood, Metal, Concrete, Earth }
 
     [Serializable]
     public struct CoverRule
     {
-        public CoverClass coverClass;
-        [Tooltip("หยุดกระสุนทุกชนิด")]
-        public bool stopsAll;
-        [Tooltip("พลังทะลุที่เสียไป ถ้ากระสุนเหลือพลังไม่มากกว่านี้จะหยุด")]
-        [Min(0f)] public float penetrationCost;
-        [Tooltip("สัดส่วนความเร็วที่เหลือหลังทะลุ")]
-        [Range(0.05f, 1f)] public float speedKept;
-        [Tooltip("แฉลบได้เมื่อมุมระหว่างวิถีกับผิวน้อยกว่านี้ (องศา) 0 = ไม่แฉลบ")]
-        [Range(0f, 90f)] public float ricochetMaxAngle;
-        [Tooltip("โอกาสแฉลบตอนเฉียดผิวสุด ลดลงเป็นเส้นตรงจนเหลือ 0 ที่มุมสูงสุด")]
-        [Range(0f, 1f)] public float ricochetChance;
-        [Tooltip("แรงทะลุรวมที่ผิวหนึ่งช่องรับได้ก่อนเป็นรู (เฉพาะ CoverMaterial ที่เปิด erodible) 0 = ไม่มีวันพัง")]
-        [Min(0f)] public float wearToBreach;
+        public CoverType type;
+        [Tooltip("แรงทะลุที่เสียไปต่อเนื้อวัสดุ 1 ซม. ตามแนวที่กระสุนเจาะจริง (ยิงเฉียง = เจาะยาวขึ้น)")]
+        [Min(0f)] public float resistancePerCm;
+        [Tooltip("ถ้าทะลุไม่ไหวและมุมกับผิวต่ำกว่านี้ (องศา) จะแฉลบ 0 = ไม่แฉลบ")]
+        [Range(0f, 90f)] public float ricochetAngle;
+        [Tooltip("ความขรุขระของผิว (องศา) ผิวแต่ละจุดเอียงไม่เท่ากัน จุดเดิมเอียงเท่าเดิมเสมอ")]
+        [Range(0f, 45f)] public float roughness;
     }
 
     /// <summary>config เดียวของระบบกระสุน</summary>
@@ -44,30 +32,47 @@ namespace UnwillingFront.Projectiles
         [Tooltip("ระยะขยับเข้าไปในผิวหลังทะลุ (ม.) ต้องบางกว่าที่กำบังที่บางสุด")]
         [Min(0.0001f)] public float penetrationSkin = 0.002f;
 
+        [Tooltip("ถ้าทะลุแล้วแรงเหลือน้อยกว่าสัดส่วนนี้ ถือว่าติดอยู่ในเนื้อ")]
+        [Range(0.001f, 0.5f)] public float minExitPower = 0.03f;
+        [Tooltip("ระยะเจาะไกลสุดต่อชิ้น (ม.)")]
+        [Min(0.01f)] public float maxPenetrationDepth = 3f;
+
         [Header("Cover")]
-        [Tooltip("collider ที่ไม่มี CoverMaterial ใช้ประเภทนี้")]
-        public CoverClass defaultCover = CoverClass.Solid;
+        [Tooltip("collider ที่ไม่มี CoverMaterial ใช้วัสดุนี้")]
+        public CoverType defaultCover = CoverType.Concrete;
         public CoverRule[] coverRules =
         {
-            new CoverRule { coverClass = CoverClass.Thin, penetrationCost = 10f, speedKept = 0.95f, wearToBreach = 100f },
-            new CoverRule { coverClass = CoverClass.Medium, penetrationCost = 45f, speedKept = 0.6f, ricochetMaxAngle = 15f, ricochetChance = 0.5f, wearToBreach = 400f },
-            new CoverRule { coverClass = CoverClass.Solid, stopsAll = true, speedKept = 1f, ricochetMaxAngle = 20f, ricochetChance = 0.5f, wearToBreach = 2400f },
+            new CoverRule { type = CoverType.Glass, resistancePerCm = 0.5f },
+            new CoverRule { type = CoverType.Wood, resistancePerCm = 0.4f },
+            new CoverRule { type = CoverType.Metal, resistancePerCm = 50f, ricochetAngle = 25f, roughness = 1f },
+            new CoverRule { type = CoverType.Concrete, resistancePerCm = 8f, ricochetAngle = 15f, roughness = 5f },
+            new CoverRule { type = CoverType.Earth, resistancePerCm = 3f, ricochetAngle = 3f, roughness = 15f },
         };
+        [Tooltip("ขนาดลอนความขรุขระของผิว (ม.)")]
+        [Min(0.01f)] public float roughnessScale = 0.15f;
+        [Tooltip("กระสุนที่ทะลุแล้วเสียแรงหมดพอดีจะเบนไปเท่านี้ (องศา) เสียแรงน้อยก็เบนน้อย")]
+        [Range(0f, 45f)] public float exitDeflection = 10f;
 
         [Header("Ricochet")]
         [Tooltip("จำนวนครั้งที่กระสุนหนึ่งนัดแฉลบได้ 0 = ปิดระบบ")]
         [Min(0)] public int maxRicochets = 2;
-        [Range(0.05f, 1f)] public float ricochetSpeedKept = 0.55f;
-        [Tooltip("พลังที่เหลือหลังแฉลบ มีผลทั้งดาเมจและแรงทะลุ")]
-        [Range(0.05f, 1f)] public float ricochetPowerKept = 0.5f;
-        [Tooltip("มุมสะท้อนเพี้ยนแบบสุ่มไม่เกินนี้ (องศา)")]
-        [Range(0f, 30f)] public float ricochetSpread = 5f;
-        public int ricochetSeed = 1;
+        [Tooltip("ความเร็วและพลังที่เหลือเมื่อแฉลบแบบเฉียดผิวสุด")]
+        [Range(0.05f, 1f)] public float ricochetKeptShallow = 0.85f;
+        [Tooltip("ความเร็วและพลังที่เหลือเมื่อแฉลบที่มุมชันสุดที่ยังแฉลบได้")]
+        [Range(0.05f, 1f)] public float ricochetKeptSteep = 0.4f;
+        [Tooltip("สัดส่วนการเด้งออกจากผิว 1 = มุมออกเท่ามุมเข้า ต่ำลง = ไถลไปกับผิว")]
+        [Range(0f, 1f)] public float ricochetRestitution = 0.6f;
+        [Tooltip("ความขรุขระของผิวงัดกระสุนให้เด้งสูงขึ้นและเบี่ยงข้างแค่ไหน")]
+        [Range(0f, 2f)] public float ricochetScatter = 0.6f;
+        [Tooltip("กระสุนที่แรงตกจนหมดจะแฉลบได้ที่มุมชันขึ้นอีกกี่ส่วน (0.5 = +50%)")]
+        [Range(0f, 2f)] public float ricochetWeakBonus = 0.5f;
 
         [Header("Erosion (ทดลอง)")]
         public bool erosionEnabled = true;
         [Tooltip("ขนาดช่องบนผิวที่สึกแยกกัน (ม.)")]
         [Min(0.05f)] public float erosionCellSize = 0.25f;
+        [Tooltip("ช่องหนึ่งรับแรงได้กี่เท่าของแรงที่ต้องใช้เจาะทะลุมันตรงๆ ก่อนเป็นรู")]
+        [Min(1f)] public float erosionToughness = 10f;
 
         [Header("Near miss")]
         [Tooltip("กระสุนผ่านใกล้กว่านี้ (ม.) จะส่ง NearMiss")]
@@ -88,12 +93,12 @@ namespace UnwillingFront.Projectiles
         [Tooltip("นัดที่แฉลบแล้วใช้เส้นสว่างแบบ tracer ให้เห็นชัด")]
         public bool brightRicochet = true;
 
-        public CoverRule GetRule(CoverClass coverClass)
+        public CoverRule GetRule(CoverType type)
         {
             for (int i = 0; i < coverRules.Length; i++)
-                if (coverRules[i].coverClass == coverClass) return coverRules[i];
+                if (coverRules[i].type == type) return coverRules[i];
             // ไม่มีแถวในตาราง: หยุดกระสุนไว้ก่อน ปลอดภัยกว่าปล่อยทะลุ
-            return new CoverRule { coverClass = coverClass, stopsAll = true, speedKept = 1f };
+            return new CoverRule { type = type, resistancePerCm = float.MaxValue };
         }
     }
 }

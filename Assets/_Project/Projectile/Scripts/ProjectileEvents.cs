@@ -18,6 +18,10 @@ namespace UnwillingFront.Projectiles
         public readonly float powerRemaining; // 0..1 หลังโดนชิ้นนี้ (0 = หยุด)
         public readonly float penetration;    // แรงทะลุจริงตอนโดน คิดระยะทางแล้ว
         public readonly float coverStrength;  // 0..1 ความแข็งแรงของช่องที่โดนหลังนัดนี้ (1 ถ้าไม่ใช่ของที่สึกได้)
+        public readonly float angle;          // องศาระหว่างวิถีกับผิว (90 = ตั้งฉาก)
+        public readonly float pathThickness;  // เนื้อวัสดุตามแนวยิง (ม.) เฉพาะนัดที่ทะลุ นอกนั้น 0
+        public readonly Vector3 exitPoint;    // รูออก เฉพาะนัดที่ทะลุ
+        public readonly int ricochets;        // แฉลบมาแล้วกี่ครั้งก่อนโดนชิ้นนี้
         public readonly HitOutcome outcome;
         public readonly float distance;       // ระยะเดินทางจากปากกระบอก
         public readonly float flightTime;
@@ -25,7 +29,8 @@ namespace UnwillingFront.Projectiles
         public BodyPart Part => hitbox != null ? hitbox.part : BodyPart.None;
 
         public BulletHit(in RaycastHit hit, BodyHitbox hitbox, Vector3 direction, in Bullet source,
-            HitOutcome outcome, float powerAtImpact, float penetration, float coverStrength)
+            HitOutcome outcome, float powerAtImpact, float penetration, float coverStrength,
+            float angle, float pathThickness)
         {
             collider = hit.collider;
             this.hitbox = hitbox;
@@ -38,6 +43,10 @@ namespace UnwillingFront.Projectiles
             powerRemaining = source.power;
             this.penetration = penetration;
             this.coverStrength = coverStrength;
+            this.angle = angle;
+            this.pathThickness = pathThickness;
+            exitPoint = hit.point + direction * pathThickness;
+            ricochets = source.ricochets;
             this.outcome = outcome;
             distance = source.distance;
             flightTime = source.age;
